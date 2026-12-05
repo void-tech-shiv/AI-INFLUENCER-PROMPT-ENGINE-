@@ -8,3 +8,6 @@
 
 ## 0.3.0
 - Distinct provider prompt instructions, feed/story/reel modes, locally saved identity descriptions, reference preview, history viewing/export and stale-output fix.
+
+## 0.3.1
+- Reproducible Worker bundle, security response headers and HTTP route tests.
