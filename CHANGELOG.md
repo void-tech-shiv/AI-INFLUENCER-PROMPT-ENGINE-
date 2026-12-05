@@ -11,3 +11,6 @@
 
 ## 0.3.1
 - Reproducible Worker bundle, security response headers and HTTP route tests.
+
+## 0.4.0
+- Caption mood variants, contextual five hashtags, accessibility description draft, AI disclosure, user-supplied trend direction and social copy button.

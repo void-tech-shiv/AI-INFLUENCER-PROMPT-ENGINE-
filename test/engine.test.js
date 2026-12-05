@@ -11,3 +11,7 @@ test('100 consecutive distinct saved looks',()=>{const h=[];for(let i=0;i<100;i+
 
 test('each adapter uses distinct leading instructions',()=>{assert.equal(new Set(platforms.map(platform=>generate({platform},[],()=>0).prompt.split('\n')[0])).size,platforms.length)});
 test('video concept is explicit',()=>assert.match(generate({mode:'Reel',ratio:'9:16'}).prompt,/Video concept/));
+
+test('social output includes five hashtags and disclosure',()=>{for(const mood of ['Editorial','Playful','Minimal','Hinglish']){const p=generate({mood},[],()=>0);assert.equal(p.hashtags.split(' ').length,5);assert.match(p.disclosure,/AI-generated/);assert.ok(p.altText.includes(p.outfit))}});
+test('trend brief bounded and included',()=>{const p=generate({trend:'x'.repeat(700)},[],()=>0);assert.equal(p.trend.length,600);assert.ok(p.prompt.includes(p.trend))});
+test('invalid mode rejected',()=>assert.throws(()=>generate({mode:'invalid'})));

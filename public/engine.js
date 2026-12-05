@@ -1,3 +1,5 @@
+import {socialCopy,trendBrief,moods} from './social.js';
+export {moods};
 import {adapt} from './adapters.js';
 import {extraOutfits,extraPoses,extraLocations,lighting,lenses,hair} from './catalog.js';
 export {lighting,lenses,hair};
@@ -8,11 +10,12 @@ export const locations=['Minimalist studio','Rooftop terrace','Outdoor cafe','Go
 export const expressions=['Subtle confident smirk','Natural laughter','Neutral expression','Thoughtful gaze','Teeth-visible smile'];
 export const formats=['4:5','9:16','1:1'];
 export function generate(input={},history=[],random=Math.random){
-const {name='Aira Mehra',identity='Fictional adult Indian woman, age 19, natural slightly curvy body',platform='Universal',ratio='4:5',mode='Feed'}=input;
-if(!platforms.includes(platform)||!formats.includes(ratio))throw Error('Invalid platform or format');
+const {name='Aira Mehra',identity='Fictional adult Indian woman, age 19, natural slightly curvy body',platform='Universal',ratio='4:5',mode='Feed',mood='Editorial',trend=''}=input;
+if(!platforms.includes(platform)||!formats.includes(ratio)||!['Feed','Story','Reel'].includes(mode))throw Error('Invalid platform or format');
 const choose=(key,items)=>{if(input[key]&&input[key]!=='Random'){if(history.some(h=>h[key]===input[key]))throw Error('Already used: '+key);return input[key];}const available=items.filter(v=>!history.some(h=>h[key]===v));if(!available.length)throw Error('Library exhausted: '+key);return available[Math.floor(random()*available.length)];};
 const result={outfit:choose('outfit',outfits),pose:choose('pose',poses),location:choose('location',locations),expression:input.expression&&input.expression!=='Random'?input.expression:expressions.filter(x=>x!==history.at(-1)?.expression)[Math.floor(random()*expressions.filter(x=>x!==history.at(-1)?.expression).length)],lighting:input.lighting&&input.lighting!=='Random'?input.lighting:lighting[Math.floor(random()*lighting.length)],lens:input.lens&&input.lens!=='Random'?input.lens:lenses[Math.floor(random()*lenses.length)],hair:input.hair&&input.hair!=='Random'?input.hair:hair[Math.floor(random()*hair.length)]};
 const negative='Distorted anatomy, extra fingers, plastic skin, text, watermarks';
-const scene='Professional photorealistic fashion photograph of '+name+'. '+identity+'. If a reference is supplied, preserve facial identity, skin tone and body proportions. Outfit: '+result.outfit+'. Pose: '+result.pose+'. Location: '+result.location+'. Expression: '+result.expression+'. Lighting: '+result.lighting+'. Camera: '+result.lens+'. Hairstyle: '+result.hair+'. Natural skin texture, realistic anatomy, believable lighting, natural fabric physics, editorial composition. Avoid '+negative+'. Portrait aspect ratio '+ratio+', highest available resolution.';
-return {...result,platform,ratio,name,mode,...adapt(platform,scene,negative,ratio,mode),caption:result.expression==='Natural laughter'?'A little joy in the everyday.':result.expression==='Thoughtful gaze'?'Some moments speak without words.':'A moment, a mood, a little style.',hashtags:'#AIInfluencer #DigitalCreator #FashionEditorial #VirtualInfluencer #StyleInspiration'};
+const brief=trendBrief(trend);
+const scene='Professional photorealistic fashion photograph of '+name+'. '+identity+'. If a reference is supplied, preserve facial identity, skin tone and body proportions. Outfit: '+result.outfit+'. Pose: '+result.pose+'. Location: '+result.location+'. Expression: '+result.expression+'. Lighting: '+result.lighting+'. Camera: '+result.lens+'. Hairstyle: '+result.hair+'. Natural skin texture, realistic anatomy, believable lighting, natural fabric physics, editorial composition. Avoid '+negative+'. Portrait aspect ratio '+ratio+', highest available resolution.'+(brief?' Creative direction supplied by the user: '+brief+'. Preserve identity and selected outfit, pose and location.':'');
+return {...result,platform,ratio,name,mode,...adapt(platform,scene,negative,ratio,mode),trend:brief,...socialCopy(result,mode,mood,random,history)};
 }
