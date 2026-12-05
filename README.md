@@ -1,0 +1,3 @@
+# AI Influencer Prompt Engine
+
+v0.1.0 — dependency-free browser prompt studio. Run `npm test`, `npm run build`, and `npm start` (Python required for local static server). Open http://localhost:8080. Deploy the `public` directory to a static host. No API keys or image generation requests. Reference identity is a prompt instruction, not a guaranteed lock. History is local per browser; random choices exclude saved outfit, pose and location until exhaustion. Manual choices may repeat. Initial curated libraries are small; 500+ catalog, live trends, image profiles and full UI testing remain planned.
