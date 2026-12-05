@@ -5,3 +5,6 @@
 
 ## 0.2.0
 - Compositional original catalog, 500+ outfit and pose descriptions, 200+ location descriptions; photography controls and strict saved-choice duplicate checks.
+
+## 0.3.0
+- Distinct provider prompt instructions, feed/story/reel modes, locally saved identity descriptions, reference preview, history viewing/export and stale-output fix.

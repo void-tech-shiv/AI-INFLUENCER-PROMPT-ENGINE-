@@ -1,11 +1,11 @@
 {
   "name": "ai-influencer-prompt-engine",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "build": "node --check public/engine.js && node --check public/app.js && node --check public/catalog.js",
+    "build": "node --check public/engine.js && node --check public/app.js && node --check public/catalog.js && node --check public/adapters.js",
     "start": "python -m http.server 8080 --directory public"
   }
 }

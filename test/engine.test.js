@@ -8,3 +8,6 @@ test('custom identity',()=>assert.ok(generate({name:'Custom',identity:'Adult mod
 test('catalog scale and unique descriptions',()=>{for(const [a,n] of [[outfits,500],[poses,500],[locations,200]]){assert.ok(a.length>=n);assert.equal(new Set(a).size,a.length)}});
 test('manual duplicate blocked',()=>{const a=generate({},[],()=>0);assert.throws(()=>generate({outfit:a.outfit},[a]),/Already used/)});
 test('100 consecutive distinct saved looks',()=>{const h=[];for(let i=0;i<100;i++)h.push(generate({},h,()=>0));for(const k of ['outfit','pose','location'])assert.equal(new Set(h.map(x=>x[k])).size,100)});
+
+test('each adapter uses distinct leading instructions',()=>{assert.equal(new Set(platforms.map(platform=>generate({platform},[],()=>0).prompt.split('\n')[0])).size,platforms.length)});
+test('video concept is explicit',()=>assert.match(generate({mode:'Reel',ratio:'9:16'}).prompt,/Video concept/));
