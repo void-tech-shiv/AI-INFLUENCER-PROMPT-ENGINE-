@@ -20,3 +20,6 @@
 
 ## 0.6.0
 - Searchable large catalogs, persistent light/dark theme, mobile layout hardening, faster duplicate lookups and automated Chromium smoke test.
+
+## 0.6.1
+- Pin CI to Ubuntu 24.04 and update the test-only Playwright version to address browser installation failure and old dependency advisory.
