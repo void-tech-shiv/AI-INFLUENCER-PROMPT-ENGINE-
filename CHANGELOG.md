@@ -14,3 +14,6 @@
 
 ## 0.4.0
 - Caption mood variants, contextual five hashtags, accessibility description draft, AI disclosure, user-supplied trend direction and social copy button.
+
+## 0.5.0
+- Per-influencer IndexedDB reference storage and deletion; validated portable text backup export and restore.
