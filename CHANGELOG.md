@@ -32,3 +32,6 @@
 
 ## 0.9.0
 - Normalized duplicate protection, consecutive photography variation, target export dimensions, identity validation, searchable history, reference export and privacy headers.
+
+## 0.10.0
+- Batch content planner for 7, 14 or 30 distinct drafts and JSON export. Drafts are not automatically saved or published.

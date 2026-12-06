@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {generate,platforms,formats,outfits,poses,locations} from '../public/engine.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {generate,planBatch,platforms,formats,outfits,poses,locations} from '../public/engine.js';
 test('all adapters and formats',()=>{for(const platform of platforms)for(const ratio of formats){const p=generate({platform,ratio},[],()=>0);assert.ok(p.prompt.includes(ratio));assert.ok(p.prompt.includes('Aira Mehra'))}});
 test('saved outfit pose location excluded',()=>{const a=generate({},[],()=>0),b=generate({},[a],()=>0);for(const k of ['outfit','pose','location'])assert.notEqual(a[k],b[k])});
 test('exhaustion explicit',()=>assert.throws(()=>generate({},outfits.map(outfit=>({outfit}))),/exhausted/));
@@ -19,3 +19,6 @@ test('invalid mode rejected',()=>assert.throws(()=>generate({mode:'invalid'})));
 test('normalized duplicate protection',()=>{const a=generate({},[],()=>0);assert.throws(()=>generate({outfit:' '+a.outfit.toUpperCase()+' '},[a]),/Already used/)});
 test('random photography choices rotate across consecutive saved looks',()=>{const a=generate({},[],()=>0),b=generate({},[a],()=>0);for(const k of ['expression','lighting','lens','hair'])assert.notEqual(a[k],b[k])});
 test('identity validation and export dimensions',()=>{assert.throws(()=>generate({name:' '}));assert.match(generate({ratio:'4:5'}).prompt,/1080 × 1350/);assert.match(generate({ratio:'9:16'}).prompt,/1080 × 1920/)});
+
+test('batch has distinct outfit pose and location',()=>{const h=planBatch({},[],30,()=>0);assert.equal(h.length,30);for(const k of ['outfit','pose','location'])assert.equal(new Set(h.map(x=>x[k])).size,30)});
+test('batch validates size and rejects repeated fixed choices',()=>{assert.throws(()=>planBatch({},[],31));assert.throws(()=>planBatch({outfit:outfits[0]},[],2),/Already used/)});

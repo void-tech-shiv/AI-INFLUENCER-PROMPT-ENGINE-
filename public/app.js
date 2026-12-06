@@ -1,6 +1,6 @@
 import {validateTrend} from './trends.js';
 import {validateBackup,saveReference,getReference,deleteReference,profileKey} from './storage.js';
-import {generate,canonical,platforms,formats,outfits,poses,locations,expressions,lighting,lenses,hair,moods} from './engine.js';
+import {generate,planBatch,canonical,platforms,formats,outfits,poses,locations,expressions,lighting,lenses,hair,moods} from './engine.js';
 const $=id=>document.getElementById(id), form=$('form'), status=$('status');let current=null,history=[];
 try{const parsed=JSON.parse(localStorage.getItem('aip-history')||'[]');if(Array.isArray(parsed))history=parsed.filter(x=>x&&typeof x.name==='string'&&typeof x.prompt==='string');}catch{}
 function options(select,items){for(const value of items){const o=document.createElement('option');o.value=o.textContent=value;select.append(o)}}
@@ -45,3 +45,6 @@ $('trend-remove').onclick=()=>{const i=$('trend-library').value;if(i!==''&&confi
 renderResearch();
 
 const navLinks=[...document.querySelectorAll('.nav a')];navLinks.forEach(a=>a.addEventListener('click',()=>{navLinks.forEach(x=>x.classList.toggle('active',x===a))}));
+
+let batch=[];const batchList=$('batch-list');$('batch-generate').onclick=()=>{batch=[];batchList.replaceChildren();try{const data=Object.fromEntries(new FormData(form));data.name=data.name.trim();const count=Number($('batch-count').value);batch=planBatch(data,history.filter(h=>canonical(h.name)===canonical(data.name)),count);for(const [i,h] of batch.entries()){const li=document.createElement('li');li.textContent='Post '+(i+1)+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View draft';b.onclick=()=>{current=h;$('output').value=h.prompt+(h.negative?'\nNegative prompt: '+h.negative:'');$('social').textContent=h.caption+' '+h.hashtags;$('accessibility').textContent=h.altText+' '+h.disclosure;$('output').scrollIntoView({block:'center'})};li.append(b);batchList.append(li)}$('batch-status').textContent=batch.length+' distinct drafts generated. Not saved or published.'}catch(e){$('batch-status').textContent=e.message}};
+$('batch-export').onclick=()=>{if(!batch.length)return;const url=URL.createObjectURL(new Blob([JSON.stringify(batch,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='content-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
