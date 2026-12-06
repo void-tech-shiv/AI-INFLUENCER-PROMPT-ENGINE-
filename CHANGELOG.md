@@ -26,3 +26,6 @@
 
 ## 0.7.0
 - Source-linked research notebook with freshness display, advanced framing, camera angle and accessory controls; extended browser and validation tests. Research is manually sourced, not automated.
+
+## 0.8.0
+- Futuristic violet glass studio redesign, grouped controls, sticky functional section navigation, responsive single-column mobile layout and inline vector identity artwork. Preserves existing engine and storage keys.
