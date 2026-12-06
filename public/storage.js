@@ -1,7 +1,7 @@
 export const profileKey=name=>String(name).trim().toLowerCase();
 export function validateBackup(raw){
 if(!raw||raw.schema!==1||!Array.isArray(raw.history)||raw.history.length>5000||!raw.profiles||typeof raw.profiles!=='object'||Array.isArray(raw.profiles))throw Error('Invalid backup');
-const history=raw.history.map(h=>{if(!h||typeof h.name!=='string'||typeof h.prompt!=='string'||h.prompt.length>20000||!['outfit','pose','location'].every(k=>typeof h[k]==='string'))throw Error('Invalid history item');return Object.fromEntries(Object.entries(h).filter(([k,v])=>['name','prompt','outfit','pose','location','expression','lighting','lens','hair','platform','ratio','mode','negative','trend','caption','hashtags','altText','storyText','disclosure'].includes(k)&&typeof v==='string'))});
+const history=raw.history.map(h=>{if(!h||typeof h.name!=='string'||typeof h.prompt!=='string'||h.prompt.length>20000||!['outfit','pose','location'].every(k=>typeof h[k]==='string'))throw Error('Invalid history item');return Object.fromEntries(Object.entries(h).filter(([k,v])=>['name','prompt','outfit','pose','location','expression','lighting','lens','hair','platform','ratio','mode','negative','trend','caption','hashtags','altText','storyText','disclosure','framing','angle','accessories'].includes(k)&&typeof v==='string'))});
 const entries=Object.entries(raw.profiles);if(entries.length>200||entries.some(([k,v])=>!k.trim()||k.length>200||typeof v!=='string'||v.length>10000))throw Error('Invalid profiles');
 return {schema:1,history,profiles:Object.fromEntries(entries)};
 }

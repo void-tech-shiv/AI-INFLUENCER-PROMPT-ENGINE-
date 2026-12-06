@@ -1,3 +1,4 @@
+import {validateTrend} from './trends.js';
 import {validateBackup,saveReference,getReference,deleteReference,profileKey} from './storage.js';
 import {generate,platforms,formats,outfits,poses,locations,expressions,lighting,lenses,hair,moods} from './engine.js';
 const $=id=>document.getElementById(id), form=$('form'), status=$('status');let current=null,history=[];
@@ -32,3 +33,11 @@ $('backup-import').onchange=async()=>{const input=$('backup-import'),file=input.
 loadReference();
 
 const theme=$('theme');function setTheme(value){document.documentElement.dataset.theme=value;theme.textContent=value==='light'?'Switch to dark mode':'Switch to light mode';theme.setAttribute('aria-pressed',String(value==='light'))}let initialTheme='dark';try{initialTheme=localStorage.getItem('aip-theme')==='light'?'light':'dark'}catch{}setTheme(initialTheme);theme.onclick=()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(next);try{localStorage.setItem('aip-theme',next)}catch{}};
+
+let research=[];try{const x=JSON.parse(localStorage.getItem('aip-research')||'[]');if(Array.isArray(x))research=x.map(r=>{try{return validateTrend(r)}catch{return null}}).filter(Boolean)}catch{}
+function renderResearch(){const s=$('trend-library');s.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose a saved brief';s.append(placeholder);research.forEach((r,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=r.title+' — '+r.date;s.append(o)})}
+function storeResearch(next){localStorage.setItem('aip-research',JSON.stringify(next));research=next;renderResearch()}
+$('trend-save').onclick=()=>{try{const r=validateTrend({title:$('trend-title').value,source:$('trend-source').value,date:$('trend-date').value,brief:form.elements.trend.value});storeResearch([...research,r].slice(-100));$('trend-info').textContent='Research saved locally. '+r.verification}catch(e){$('trend-info').textContent=e.message}};
+$('trend-apply').onclick=()=>{const i=$('trend-library').value;if(i==='')return;try{const r=validateTrend(research[Number(i)]);form.elements.trend.value=r.brief;$('trend-info').textContent=r.title+' | '+r.ageDays+' days old | '+r.source+' | '+r.verification}catch(e){$('trend-info').textContent=e.message}};
+$('trend-remove').onclick=()=>{const i=$('trend-library').value;if(i!==''&&confirm('Remove this research record?'))try{storeResearch(research.filter((_,j)=>j!==Number(i)));$('trend-info').textContent='Removed'}catch(e){$('trend-info').textContent=e.message}};
+renderResearch();

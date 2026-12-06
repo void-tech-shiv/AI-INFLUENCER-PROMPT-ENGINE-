@@ -23,3 +23,6 @@
 
 ## 0.6.1
 - Pin CI to Ubuntu 24.04 and update the test-only Playwright version to address browser installation failure and old dependency advisory.
+
+## 0.7.0
+- Source-linked research notebook with freshness display, advanced framing, camera angle and accessory controls; extended browser and validation tests. Research is manually sourced, not automated.
