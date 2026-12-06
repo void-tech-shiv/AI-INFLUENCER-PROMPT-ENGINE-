@@ -29,3 +29,6 @@
 
 ## 0.8.0
 - Futuristic violet glass studio redesign, grouped controls, sticky functional section navigation, responsive single-column mobile layout and inline vector identity artwork. Preserves existing engine and storage keys.
+
+## 0.9.0
+- Normalized duplicate protection, consecutive photography variation, target export dimensions, identity validation, searchable history, reference export and privacy headers.

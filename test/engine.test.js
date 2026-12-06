@@ -15,3 +15,7 @@ test('video concept is explicit',()=>assert.match(generate({mode:'Reel',ratio:'9
 test('social output includes five hashtags and disclosure',()=>{for(const mood of ['Editorial','Playful','Minimal','Hinglish']){const p=generate({mood},[],()=>0);assert.equal(p.hashtags.split(' ').length,5);assert.match(p.disclosure,/AI-generated/);assert.ok(p.altText.includes(p.outfit))}});
 test('trend brief bounded and included',()=>{const p=generate({trend:'x'.repeat(700)},[],()=>0);assert.equal(p.trend.length,600);assert.ok(p.prompt.includes(p.trend))});
 test('invalid mode rejected',()=>assert.throws(()=>generate({mode:'invalid'})));
+
+test('normalized duplicate protection',()=>{const a=generate({},[],()=>0);assert.throws(()=>generate({outfit:' '+a.outfit.toUpperCase()+' '},[a]),/Already used/)});
+test('random photography choices rotate across consecutive saved looks',()=>{const a=generate({},[],()=>0),b=generate({},[a],()=>0);for(const k of ['expression','lighting','lens','hair'])assert.notEqual(a[k],b[k])});
+test('identity validation and export dimensions',()=>{assert.throws(()=>generate({name:' '}));assert.match(generate({ratio:'4:5'}).prompt,/1080 × 1350/);assert.match(generate({ratio:'9:16'}).prompt,/1080 × 1920/)});
