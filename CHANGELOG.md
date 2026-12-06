@@ -17,3 +17,6 @@
 
 ## 0.5.0
 - Per-influencer IndexedDB reference storage and deletion; validated portable text backup export and restore.
+
+## 0.6.0
+- Searchable large catalogs, persistent light/dark theme, mobile layout hardening, faster duplicate lookups and automated Chromium smoke test.
