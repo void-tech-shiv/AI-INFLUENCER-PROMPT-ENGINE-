@@ -1,4 +1,7 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {generate,planBatch,platforms,formats,outfits,poses,locations,headDirections,gazes,lookKey} from '../public/engine.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {generate as rawGenerate,planBatch as rawBatch,platforms,formats,outfits,poses,locations,headDirections,gazes,lookKey} from '../public/engine.js';
+const identityFixture={name:'Aira Mehra',identity:'Fictional adult model'};
+const generate=(input={},...args)=>rawGenerate({...identityFixture,...input},...args);
+const planBatch=(input={},...args)=>rawBatch({...identityFixture,...input},...args);
 test('all adapters and formats',()=>{for(const platform of platforms)for(const ratio of formats){const p=generate({platform,ratio},[],()=>0);assert.ok(p.prompt.includes(ratio));assert.ok(p.prompt.includes('Aira Mehra'))}});
 test('invalid platform',()=>assert.throws(()=>generate({platform:'bad'})));
 test('custom identity',()=>assert.ok(generate({name:'Custom',identity:'Adult model'}).prompt.includes('Adult model')));
@@ -23,3 +26,4 @@ test('batch allows a fixed outfit and location while keeping full combinations d
 test('batch validates size and rejects duplicate fully fixed looks',()=>{assert.throws(()=>planBatch({},[],31));assert.throws(()=>planBatch({outfit:outfits[0],pose:poses[0],location:locations[0]},[],2),/Already used/);});
 test('head direction and gaze independently rotate across the previous three looks',()=>{const history=[];for(let i=0;i<8;i++){const next=generate({headDirection:'Auto',gaze:'Random'},history,()=>0);for(const previous of history.slice(-3)){assert.notEqual(next.headDirection,previous.headDirection);assert.notEqual(next.gaze,previous.gaze);}history.push(next);}});
 test('explicit head direction and gaze are included and override legacy pose gaze',()=>{const pose=poses.find(p=>p.endsWith(', looking directly at camera'));assert.ok(pose);const converted=generate({pose,headDirection:headDirections[1],gaze:gazes[4]},[],()=>0);assert.equal(converted.headDirection,headDirections[1]);assert.equal(converted.gaze,gazes[4]);assert.ok(converted.prompt.includes('Head direction: '+headDirections[1]));assert.ok(converted.prompt.includes('Gaze: '+gazes[4]));assert.doesNotMatch(converted.prompt,/looking directly at camera/i);assert.equal(lookKey(converted),lookKey({...converted,pose:pose.replace(', looking directly at camera',', looking right past camera')}));});
+test('no production identity defaults',()=>assert.throws(()=>rawGenerate({}),/Invalid influencer identity/));

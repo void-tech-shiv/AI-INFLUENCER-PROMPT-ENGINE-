@@ -6,6 +6,7 @@ try{const parsed=JSON.parse(localStorage.getItem('aip-history')||'[]');if(Array.
 function options(select,items){for(const value of items){const o=document.createElement('option');o.value=o.textContent=value;select.append(o)}}
 options(form.elements.headDirection,['Random',...headDirections]);options(form.elements.gaze,['Random',...gazes]);options(form.elements.mood,moods);options(form.elements.platform,platforms);options(form.elements.ratio,formats);
 for(const [key,items] of Object.entries({outfit:outfits,pose:[...new Set(poses.map(physicalPose))],location:locations,expression:expressions,lighting,lens:lenses,hair})){const label=document.createElement('label');label.textContent=key;const select=document.createElement('select');select.name=key;options(select,['Random',...items]);label.append(select);if(items.length>50){const search=document.createElement('input');search.type='search';search.placeholder='Search '+key+' catalog';search.setAttribute('aria-label','Search '+key+' catalog');search.oninput=()=>{const selected=select.value;const q=search.value.trim().toLowerCase();const matches=items.filter(x=>x.toLowerCase().includes(q));select.replaceChildren();options(select,['Random',...new Set([...matches,...(selected&&selected!=='Random'?[selected]:[])])]);select.value=selected||'Random';};$('choices').append(search)}$('choices').append(label)}
+if(matchMedia('(max-width:760px)').matches)$('creative-options').open=false;
 const outputActions=['copy','save','export','copy-social'];
 function renderOutput(draft, message=''){
   current=draft;

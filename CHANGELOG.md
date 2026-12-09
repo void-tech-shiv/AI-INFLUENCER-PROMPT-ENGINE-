@@ -50,3 +50,6 @@
 
 ## 0.12.1
 - Order navigation as Create, Assets, History, Backup and clarify that generated output is text.
+
+## 0.12.2
+- Start with a blank influencer identity and streamline the mobile layout with consistent controls and collapsible creative settings.

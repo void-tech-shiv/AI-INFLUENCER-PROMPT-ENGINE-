@@ -55,7 +55,7 @@ function chooseLook(input,history,random){
   return {outfit,pose,location};
 }
 export function generate(input={},history=[],random=Math.random){
-const {name='Aira Mehra',identity='Fictional adult Indian woman, age 19, natural slightly curvy body',platform='Universal',ratio='4:5',mode='Feed',mood='Editorial',trend='',framing='Full-body editorial',angle='Eye-level',accessories='Minimal jewelry'}=input;
+const {name,identity,platform='Universal',ratio='4:5',mode='Feed',mood='Editorial',trend='',framing='Full-body editorial',angle='Eye-level',accessories='Minimal jewelry'}=input;
 if(typeof name!=='string'||!name.trim()||name.length>200||typeof identity!=='string'||!identity.trim()||identity.length>10000)throw Error('Invalid influencer identity');
 if(!platforms.includes(platform)||!formats.includes(ratio)||!['Feed','Story','Reel'].includes(mode))throw Error('Invalid platform or format');
 const rotate=(key,items,lookback=1)=>{
