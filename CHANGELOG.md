@@ -62,3 +62,6 @@
 
 ## 0.14.0
 - Adapt the workbench from one to four useful columns without stretching form controls. Separate publishing copy and planning on wide displays.
+
+## 0.14.1
+- Compact Assets, History and Backup; add meaningful empty states, disable invalid actions, and collapse advanced controls by default.

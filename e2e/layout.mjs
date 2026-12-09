@@ -18,12 +18,17 @@ try{
   await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const nav=p.getByRole('navigation',{name:'Studio navigation'});
   await p.locator('#create-screen').waitFor({state:'visible'});
+  assert.equal(await p.locator('#creative-options').getAttribute('open'),null);
+  assert.equal(await p.locator('#batch-generate').isDisabled(),true);
   for(const [width,columns] of [[320,1],[390,1],[768,2],[1024,2],[1280,3],[1903,3],[2560,4]]){
     await p.setViewportSize({width,height:900});
     for(const screen of ['Assets','History','Backup','Create']){
       await nav.getByRole('link',{name:screen,exact:true}).click();
       await p.locator('#'+screen.toLowerCase()+'-screen').waitFor({state:'visible'});
       assert.equal(await p.locator('section[id$="-screen"]:visible').count(),1);
+      if(screen==='Assets'&&width===390)for(const id of ['reference','reference-save','reference-delete','reference-download'])assert.equal(await p.locator('#'+id).isDisabled(),true);
+      if(screen==='History'&&width===390){assert.equal(await p.locator('#history-empty').isVisible(),true);assert.equal(await p.locator('#history-controls').isHidden(),true)}
+      if(screen==='Backup'&&width===390)assert.equal(await p.locator('.backup-actions .utility-card').count(),2);
       const dimensions=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,columns:getComputedStyle(document.querySelector('#create-screen')).gridTemplateColumns.split(' ').length}));
       assert.equal(dimensions.overflow,false,width+'px '+screen+' overflow');
       if(screen==='Create')assert.equal(dimensions.columns,columns,width+'px columns');
@@ -32,6 +37,7 @@ try{
   await p.setViewportSize({width:360,height:640});
   await p.locator('input[name=name]').fill('Test influencer');
   await p.locator('textarea[name=identity]').fill('Fictional adult fashion model');
+  assert.equal(await p.locator('#batch-generate').isEnabled(),true);
   const quick=p.getByRole('button',{name:'Quick generate'});
   const box=await quick.boundingBox();
   assert.ok(box&&box.y+box.height<=641);

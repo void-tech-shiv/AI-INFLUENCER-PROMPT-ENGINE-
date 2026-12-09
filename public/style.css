@@ -117,3 +117,24 @@ main{max-width:none;width:100%}
  .output-panel textarea{height:185px}
  .studio-support>.panel{margin-bottom:14px}
 }
+
+/* Compact task screens: purposeful empty states, no full-width action buttons. */
+html{min-height:100%}
+body{min-height:100vh}
+.hero{transition:background-color .15s}
+body:not([data-screen=create]) .hero{min-height:0;padding-block:10px 12px}
+body:not([data-screen=create]) .hero-copy{padding-top:6px}
+body:not([data-screen=create]) .hero h1{font-size:clamp(23px,2.4vw,36px)}
+body:not([data-screen=create]) .hero-copy>p{display:none}
+.solo-screen{width:min(100%,1080px)}
+.solo-screen>div{min-height:0}
+#backup-panel,#identity-panel-assets{display:block}
+#backup-panel button,#identity-panel-assets button,#history-controls button{width:auto;max-width:100%}
+#identity-panel-assets input[type=file]{width:100%;max-width:520px}
+#identity-panel-assets .field-grid{display:flex;flex-wrap:wrap}
+.backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.utility-card,.empty-state{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.utility-card p,.empty-state p,#history-no-matches,.helper{color:var(--muted)}
+.empty-state a{display:inline-block;padding:8px 0}
+#history-controls .field-grid{display:flex;flex-wrap:wrap}
+@media(max-width:560px){.backup-actions{grid-template-columns:minmax(0,1fr)}}
