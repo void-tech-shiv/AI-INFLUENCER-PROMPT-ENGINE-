@@ -1,28 +1,48 @@
 import {validateTrend} from './trends.js';
 import {validateBackup,saveReference,getReference,deleteReference,profileKey} from './storage.js';
-import {generate,planBatch,canonical,platforms,formats,outfits,poses,locations,expressions,lighting,lenses,hair,moods} from './engine.js';
+import {generate,planBatch,canonical,lookKey,physicalPose,headDirections,gazes,platforms,formats,outfits,poses,locations,expressions,lighting,lenses,hair,moods} from './engine.js';
 const $=id=>document.getElementById(id), form=$('form'), status=$('status');let current=null,history=[];
 try{const parsed=JSON.parse(localStorage.getItem('aip-history')||'[]');if(Array.isArray(parsed))history=parsed.filter(x=>x&&typeof x.name==='string'&&typeof x.prompt==='string');}catch{}
 function options(select,items){for(const value of items){const o=document.createElement('option');o.value=o.textContent=value;select.append(o)}}
-options(form.elements.mood,moods);options(form.elements.platform,platforms);options(form.elements.ratio,formats);
-for(const [key,items] of Object.entries({outfit:outfits,pose:poses,location:locations,expression:expressions,lighting,lens:lenses,hair})){const label=document.createElement('label');label.textContent=key;const select=document.createElement('select');select.name=key;options(select,['Random',...items]);label.append(select);if(items.length>50){const search=document.createElement('input');search.type='search';search.placeholder='Search '+key+' catalog';search.setAttribute('aria-label','Search '+key+' catalog');search.oninput=()=>{const selected=select.value;const q=search.value.trim().toLowerCase();const matches=items.filter(x=>x.toLowerCase().includes(q));select.replaceChildren();options(select,['Random',...new Set([...matches,...(selected&&selected!=='Random'?[selected]:[])])]);select.value=selected||'Random';};$('choices').append(search)}$('choices').append(label)}
-function refresh(){ $('history').textContent=history.length+' saved prompts';const list=$('history-list');list.replaceChildren();for(const h of history.filter(h=>[h.name,h.outfit,h.location,h.pose].some(v=>canonical(v).includes(canonical($('history-search').value)))).slice(-50).reverse()){const li=document.createElement('li');li.textContent=h.name+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View prompt';b.onclick=()=>{current=h;$('output').value=h.prompt+(h.negative?'\nNegative prompt: '+h.negative:'');$('social').textContent=(h.caption||'')+' '+(h.hashtags||'');$('accessibility').textContent=[h.altText,h.disclosure].filter(Boolean).join(' ');};li.append(b);list.append(li)}}
+options(form.elements.headDirection,['Random',...headDirections]);options(form.elements.gaze,['Random',...gazes]);options(form.elements.mood,moods);options(form.elements.platform,platforms);options(form.elements.ratio,formats);
+for(const [key,items] of Object.entries({outfit:outfits,pose:[...new Set(poses.map(physicalPose))],location:locations,expression:expressions,lighting,lens:lenses,hair})){const label=document.createElement('label');label.textContent=key;const select=document.createElement('select');select.name=key;options(select,['Random',...items]);label.append(select);if(items.length>50){const search=document.createElement('input');search.type='search';search.placeholder='Search '+key+' catalog';search.setAttribute('aria-label','Search '+key+' catalog');search.oninput=()=>{const selected=select.value;const q=search.value.trim().toLowerCase();const matches=items.filter(x=>x.toLowerCase().includes(q));select.replaceChildren();options(select,['Random',...new Set([...matches,...(selected&&selected!=='Random'?[selected]:[])])]);select.value=selected||'Random';};$('choices').append(search)}$('choices').append(label)}
+const outputActions=['copy','save','export','copy-social'];
+function renderOutput(draft, message=''){
+  current=draft;
+  $('output').value=draft?draft.prompt+(draft.negative?'\nNegative prompt: '+draft.negative:''):'';
+  $('social').textContent=draft?[draft.caption,draft.hashtags].filter(Boolean).join(' '):'';
+  $('accessibility').textContent=draft?[draft.altText,draft.disclosure].filter(Boolean).join(' '):'';
+  for(const id of outputActions) $(id).disabled=!draft;
+  status.textContent=message;
+}
+renderOutput(null);
+function refresh(){ $('history').textContent=history.length+' saved prompts';const list=$('history-list');list.replaceChildren();for(const h of history.filter(h=>[h.name,h.outfit,h.location,h.pose].some(v=>canonical(v).includes(canonical($('history-search').value)))).slice(-50).reverse()){const li=document.createElement('li');li.textContent=h.name+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View prompt';b.onclick=()=>renderOutput(h,'History: '+h.name);li.append(b);list.append(li)}}
 $('history-search').addEventListener('input',refresh);
 function persist(){try{localStorage.setItem('aip-history',JSON.stringify(history));refresh();return true}catch{status.textContent='Browser storage unavailable';return false}}
-form.addEventListener('submit',e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(form));data.name=data.name.trim();if(!data.name||!data.identity.trim())throw Error('Enter identity details');current=generate(data,history.filter(h=>canonical(h.name)===canonical(data.name)));$('output').value=current.prompt+(current.negative?'\nNegative prompt: '+current.negative:'');$('social').textContent=current.caption+' '+current.hashtags;$('accessibility').textContent=current.altText+' '+current.disclosure;status.textContent='Prompt ready';if(matchMedia('(max-width:760px)').matches)$('output').scrollIntoView({block:'center',behavior:'auto'})}catch(err){current=null;$('output').value='';$('social').textContent='';$('accessibility').textContent='';status.textContent=err.message}});
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('output').value);status.textContent='Copied'}catch{$('output').select();status.textContent='Select and copy manually'}};
-$('save').onclick=()=>{if(!current)return;if(history.some(h=>canonical(h.name)===canonical(current.name)&&['outfit','pose','location'].some(k=>canonical(h[k])===canonical(current[k])))){status.textContent='Already saved or a look component has been used';return}history.push(current);if(persist())status.textContent='Saved';else history.pop()};
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  try{
+    const data=Object.fromEntries(new FormData(form));
+    data.name=data.name.trim();
+    renderOutput(generate(data,history.filter(h=>canonical(h.name)===canonical(data.name))),'Prompt ready');
+    if(matchMedia('(max-width:760px)').matches)$('output').scrollIntoView({block:'center',behavior:'auto'});
+  }catch(err){renderOutput(null,err.message)}
+});
+$('copy').onclick=async()=>{if(!current)return;try{await navigator.clipboard.writeText($('output').value);status.textContent='Copied'}catch{$('output').select();status.textContent='Select and copy manually'}};
+$('save').onclick=()=>{if(!current)return;if(history.some(h=>canonical(h.name)===canonical(current.name)&&lookKey(h)===lookKey(current))){status.textContent='This outfit, pose and location combination is already saved';return}history.push(current);if(persist())status.textContent='Saved';else history.pop()};
 $('export').onclick=()=>{if(!current)return;const url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='influencer-prompt.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('clear').onclick=()=>{if(confirm('Clear local prompt history?')){const previous=history;history=[];if(!persist())history=previous}};refresh();
 let profiles={};let selectedReference=null,referenceOwner='',referenceEpoch=0;try{const p=JSON.parse(localStorage.getItem('aip-profiles')||'{}');if(p&&typeof p==='object'&&!Array.isArray(p))profiles=p}catch{}
 function renderProfiles(){const s=$('profiles');s.replaceChildren();options(s,['Select saved profile',...Object.keys(profiles).filter(k=>typeof profiles[k]==='string')]);}
 $('profile-save').onclick=()=>{const n=form.elements.name.value.trim(),i=form.elements.identity.value.trim();if(!n||!i)return;try{const next={...profiles,[n]:i};localStorage.setItem('aip-profiles',JSON.stringify(next));profiles=next;renderProfiles();status.textContent='Profile saved locally'}catch{status.textContent='Cannot save profile'}};
-$('profiles').onchange=()=>{const n=$('profiles').value;if(Object.hasOwn(profiles,n)&&typeof profiles[n]==='string'){form.elements.name.value=n;form.elements.identity.value=profiles[n];loadReference()}};
+$('profiles').onchange=()=>{const n=$('profiles').value;if(Object.hasOwn(profiles,n)&&typeof profiles[n]==='string'){form.elements.name.value=n;form.elements.identity.value=profiles[n];invalidateIdentity();loadReference()}};
 function showReference(blob){const img=$('preview');if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);delete img.dataset.url;img.removeAttribute('src');img.hidden=true;selectedReference=blob||null;if(blob){img.dataset.url=URL.createObjectURL(blob);img.src=img.dataset.url;img.hidden=false}}
 async function loadReference(){const epoch=++referenceEpoch;const n=form.elements.name.value.trim();referenceOwner='';showReference(null);$('reference').value='';if(!n)return;try{const blob=await getReference(n);if(epoch!==referenceEpoch||profileKey(n)!==profileKey(form.elements.name.value))return;referenceOwner=profileKey(n);showReference(blob)}catch{if(epoch===referenceEpoch)status.textContent='Reference storage unavailable'}}
 $('reference').onchange=()=>{++referenceEpoch;const f=$('reference').files[0];showReference(null);referenceOwner='';if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024){status.textContent='Choose a JPG, PNG or WebP under 10 MB';return}referenceOwner=profileKey(form.elements.name.value);showReference(f);status.textContent='Preview ready. Save locally to retain this reference.'};
 $('reference-save').onclick=async()=>{const name=form.elements.name.value.trim();if(!name||!selectedReference||referenceOwner!==profileKey(name)){status.textContent='Select a reference for this influencer first';return}try{await saveReference(name,selectedReference);status.textContent='Reference saved on this device'}catch{status.textContent='Could not save reference'}};
 $('reference-delete').onclick=async()=>{const name=form.elements.name.value.trim();if(!name||!confirm('Delete saved reference for this influencer?'))return;try{await deleteReference(name);await loadReference();status.textContent='Saved reference removed'}catch{status.textContent='Could not remove reference'}};
+function invalidateIdentity(){renderOutput(null,'Identity changed. Generate a new prompt.');resetBatch()}
+for(const key of ['name','identity'])form.elements[key].addEventListener('input',invalidateIdentity);
 form.elements.name.addEventListener('change',loadReference);
 $('reference-download').onclick=()=>{if(!selectedReference||referenceOwner!==profileKey(form.elements.name.value)){status.textContent='Select a reference first';return}const url=URL.createObjectURL(selectedReference);const a=document.createElement('a');a.href=url;a.download='identity-reference.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[selectedReference.type]||'img');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 form.elements.mode.onchange=()=>{form.elements.ratio.value=form.elements.mode.value==='Feed'?'4:5':'9:16'};
@@ -30,8 +50,27 @@ $('history-export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.st
 renderProfiles();
 $('copy-social').onclick=async()=>{if(!current)return;try{await navigator.clipboard.writeText(current.caption+'\n'+current.hashtags+'\n'+(current.disclosure||'AI-generated fictional influencer content'));status.textContent='Social copy copied'}catch{status.textContent='Clipboard unavailable; select the text manually'}};
 
-$('backup-export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({schema:1,history,profiles},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='influencer-studio-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('backup-import').onchange=async()=>{const input=$('backup-import'),file=input.files[0];if(!file)return;try{if(file.size>10*1024*1024)throw Error('Backup exceeds 10 MB');const data=validateBackup(JSON.parse(await file.text()));if(!confirm('Replace local text profiles and history with this backup? Saved reference images are not changed.'))return;const oldH=localStorage.getItem('aip-history'),oldP=localStorage.getItem('aip-profiles');try{localStorage.setItem('aip-history',JSON.stringify(data.history));localStorage.setItem('aip-profiles',JSON.stringify(data.profiles))}catch(e){for(const [key,value] of [['aip-history',oldH],['aip-profiles',oldP]]){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}throw e}history=data.history;profiles=data.profiles;current=null;$('output').value='';$('social').textContent='';$('accessibility').textContent='';refresh();renderProfiles();status.textContent='Backup restored'}catch(e){status.textContent='Import failed: '+e.message}finally{input.value=''}};
+$('backup-export').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify({schema:2,history,profiles,research},null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='influencer-studio-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('backup-import').onchange=async()=>{
+  const input=$('backup-import'),file=input.files[0];if(!file)return;
+  try{
+    if(file.size>10*1024*1024)throw Error('Backup exceeds 10 MB');
+    const data=validateBackup(JSON.parse(await file.text()));
+    const scope=Object.hasOwn(data,'research')?'profiles, prompt history and research notes':'profiles and prompt history (research notes will stay)';
+    if(!confirm('Replace local '+scope+' with this backup? Reference photos are not changed.'))return;
+    const entries=[['aip-history',data.history],['aip-profiles',data.profiles]];
+    if(Object.hasOwn(data,'research'))entries.push(['aip-research',data.research]);
+    const old=entries.map(([key])=>[key,localStorage.getItem(key)]);
+    try{for(const [key,value] of entries)localStorage.setItem(key,JSON.stringify(value))}
+    catch(e){for(const [key,value] of old){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}throw e}
+    history=data.history;profiles=data.profiles;if(Object.hasOwn(data,'research'))research=data.research;
+    renderOutput(null,'Backup restored');resetBatch();refresh();renderProfiles();renderResearch();
+    form.elements.trend.value='';$('trend-info').textContent='';
+  }catch(e){status.textContent='Import failed: '+e.message}finally{input.value=''}
+};
 loadReference();
 
 const theme=$('theme');function setTheme(value){document.documentElement.dataset.theme=value;theme.textContent=value==='light'?'Switch to dark mode':'Switch to light mode';theme.setAttribute('aria-pressed',String(value==='light'))}let initialTheme='dark';try{initialTheme=localStorage.getItem('aip-theme')==='light'?'light':'dark'}catch{}setTheme(initialTheme);theme.onclick=()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(next);try{localStorage.setItem('aip-theme',next)}catch{}};
@@ -46,5 +85,8 @@ renderResearch();
 
 const navLinks=[...document.querySelectorAll('.nav a')];navLinks.forEach(a=>a.addEventListener('click',()=>{navLinks.forEach(x=>x.classList.toggle('active',x===a))}));
 
-let batch=[];const batchList=$('batch-list');$('batch-generate').onclick=()=>{batch=[];batchList.replaceChildren();try{const data=Object.fromEntries(new FormData(form));data.name=data.name.trim();const count=Number($('batch-count').value);batch=planBatch(data,history.filter(h=>canonical(h.name)===canonical(data.name)),count);for(const [i,h] of batch.entries()){const li=document.createElement('li');li.textContent='Post '+(i+1)+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View draft';b.onclick=()=>{current=h;$('output').value=h.prompt+(h.negative?'\nNegative prompt: '+h.negative:'');$('social').textContent=h.caption+' '+h.hashtags;$('accessibility').textContent=h.altText+' '+h.disclosure;$('output').scrollIntoView({block:'center'})};li.append(b);batchList.append(li)}$('batch-status').textContent=batch.length+' distinct drafts generated. Not saved or published.'}catch(e){$('batch-status').textContent=e.message}};
+let batch=[];const batchList=$('batch-list');
+function resetBatch(){batch=[];batchList.replaceChildren();$('batch-status').textContent='';$('batch-export').disabled=true}
+resetBatch();
+$('batch-generate').onclick=()=>{resetBatch();try{const data=Object.fromEntries(new FormData(form));data.name=data.name.trim();const count=Number($('batch-count').value);batch=planBatch(data,history.filter(h=>canonical(h.name)===canonical(data.name)),count);for(const [i,h] of batch.entries()){const li=document.createElement('li');li.textContent='Post '+(i+1)+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View draft';b.onclick=()=>{renderOutput(h,'Draft for '+h.name);$('output').scrollIntoView({block:'center'})};li.append(b);batchList.append(li)}$('batch-export').disabled=false;$('batch-status').textContent=batch.length+' distinct drafts generated. Not saved or published.'}catch(e){$('batch-status').textContent=e.message}};
 $('batch-export').onclick=()=>{if(!batch.length)return;const url=URL.createObjectURL(new Blob([JSON.stringify(batch,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='content-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
