@@ -14,7 +14,7 @@ assert.equal(await page.locator('#asset-profile').textContent(),'Aira Mehra');
 await page.goBack();
 await page.locator('#create-screen').waitFor({state:'visible'});
 // Verify direct entry and reload in a fresh tab, independently of back/forward cache.
-const direct=await page.context().newPage();
+const direct=await browser.newPage();
 await direct.goto('http://127.0.0.1:8765/#assets');
 await direct.locator('#assets-screen').waitFor({state:'visible'});
 await direct.reload({waitUntil:'domcontentloaded'});
