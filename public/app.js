@@ -17,7 +17,7 @@ function renderOutput(draft, message=''){
   status.textContent=message;
 }
 renderOutput(null);
-function refresh(){ $('history').textContent=history.length+' saved prompts';const list=$('history-list');list.replaceChildren();for(const h of history.filter(h=>[h.name,h.outfit,h.location,h.pose].some(v=>canonical(v).includes(canonical($('history-search').value)))).slice(-50).reverse()){const li=document.createElement('li');li.textContent=h.name+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View prompt';b.onclick=()=>renderOutput(h,'History: '+h.name);li.append(b);list.append(li)}}
+function refresh(){ $('history').textContent=history.length+' saved prompts';const list=$('history-list');list.replaceChildren();for(const h of history.filter(h=>[h.name,h.outfit,h.location,h.pose].some(v=>canonical(v).includes(canonical($('history-search').value)))).slice(-50).reverse()){const li=document.createElement('li');li.textContent=h.name+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View prompt';b.onclick=()=>{location.hash='create';renderOutput(h,'History: '+h.name);requestAnimationFrame(()=>{$('result-heading').focus({preventScroll:true});$('result-heading').scrollIntoView({block:'start'})})};li.append(b);list.append(li)}}
 $('history-search').addEventListener('input',refresh);
 function persist(){try{localStorage.setItem('aip-history',JSON.stringify(history));refresh();return true}catch{status.textContent='Browser storage unavailable';return false}}
 form.addEventListener('submit',e=>{
@@ -41,14 +41,14 @@ function renderProfiles(){const s=$('profiles');s.replaceChildren();options(s,['
 $('profile-save').onclick=()=>{const n=form.elements.name.value.trim(),i=form.elements.identity.value.trim();if(!n||!i)return;try{const next={...profiles,[n]:i};localStorage.setItem('aip-profiles',JSON.stringify(next));profiles=next;renderProfiles();status.textContent='Profile saved locally'}catch{status.textContent='Cannot save profile'}};
 $('profiles').onchange=()=>{const n=$('profiles').value;if(Object.hasOwn(profiles,n)&&typeof profiles[n]==='string'){form.elements.name.value=n;form.elements.identity.value=profiles[n];invalidateIdentity();loadReference()}};
 function showReference(blob){const img=$('preview');if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);delete img.dataset.url;img.removeAttribute('src');img.hidden=true;selectedReference=blob||null;if(blob){img.dataset.url=URL.createObjectURL(blob);img.src=img.dataset.url;img.hidden=false}}
-async function loadReference(){const epoch=++referenceEpoch;const n=form.elements.name.value.trim();referenceOwner='';showReference(null);$('reference').value='';if(!n)return;try{const blob=await getReference(n);if(epoch!==referenceEpoch||profileKey(n)!==profileKey(form.elements.name.value))return;referenceOwner=profileKey(n);showReference(blob)}catch{if(epoch===referenceEpoch)status.textContent='Reference storage unavailable'}}
-$('reference').onchange=()=>{++referenceEpoch;const f=$('reference').files[0];showReference(null);referenceOwner='';if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024){status.textContent='Choose a JPG, PNG or WebP under 10 MB';return}referenceOwner=profileKey(form.elements.name.value);showReference(f);status.textContent='Preview ready. Save locally to retain this reference.'};
-$('reference-save').onclick=async()=>{const name=form.elements.name.value.trim();if(!name||!selectedReference||referenceOwner!==profileKey(name)){status.textContent='Select a reference for this influencer first';return}try{await saveReference(name,selectedReference);status.textContent='Reference saved on this device'}catch{status.textContent='Could not save reference'}};
-$('reference-delete').onclick=async()=>{const name=form.elements.name.value.trim();if(!name||!confirm('Delete saved reference for this influencer?'))return;try{await deleteReference(name);await loadReference();status.textContent='Saved reference removed'}catch{status.textContent='Could not remove reference'}};
-function invalidateIdentity(){renderOutput(null,'Identity changed. Generate a new prompt.');resetBatch()}
+async function loadReference(){const epoch=++referenceEpoch;const n=form.elements.name.value.trim();referenceOwner='';showReference(null);$('reference').value='';if(!n)return;try{const blob=await getReference(n);if(epoch!==referenceEpoch||profileKey(n)!==profileKey(form.elements.name.value))return;referenceOwner=profileKey(n);showReference(blob)}catch{if(epoch===referenceEpoch)$('asset-status').textContent='Reference storage unavailable'}}
+$('reference').onchange=()=>{++referenceEpoch;const f=$('reference').files[0];showReference(null);referenceOwner='';if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024){$('asset-status').textContent='Choose a JPG, PNG or WebP under 10 MB';return}referenceOwner=profileKey(form.elements.name.value);showReference(f);$('asset-status').textContent='Preview ready. Save locally to retain this reference.'};
+$('reference-save').onclick=async()=>{const name=form.elements.name.value.trim();if(!name||!selectedReference||referenceOwner!==profileKey(name)){$('asset-status').textContent='Select a reference for this influencer first';return}try{await saveReference(name,selectedReference);$('asset-status').textContent='Reference saved on this device'}catch{$('asset-status').textContent='Could not save reference'}};
+$('reference-delete').onclick=async()=>{const name=form.elements.name.value.trim();if(!name||!confirm('Delete saved reference for this influencer?'))return;try{await deleteReference(name);await loadReference();$('asset-status').textContent='Saved reference removed'}catch{$('asset-status').textContent='Could not remove reference'}};
+function invalidateIdentity(){ $('asset-profile').textContent=form.elements.name.value.trim()||'No influencer selected'; renderOutput(null,'Identity changed. Generate a new prompt.');resetBatch()}
 for(const key of ['name','identity'])form.elements[key].addEventListener('input',invalidateIdentity);
 form.elements.name.addEventListener('change',loadReference);
-$('reference-download').onclick=()=>{if(!selectedReference||referenceOwner!==profileKey(form.elements.name.value)){status.textContent='Select a reference first';return}const url=URL.createObjectURL(selectedReference);const a=document.createElement('a');a.href=url;a.download='identity-reference.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[selectedReference.type]||'img');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('reference-download').onclick=()=>{if(!selectedReference||referenceOwner!==profileKey(form.elements.name.value)){$('asset-status').textContent='Select a reference first';return}const url=URL.createObjectURL(selectedReference);const a=document.createElement('a');a.href=url;a.download='identity-reference.'+({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[selectedReference.type]||'img');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 form.elements.mode.onchange=()=>{form.elements.ratio.value=form.elements.mode.value==='Feed'?'4:5':'9:16'};
 $('history-export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(history,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='prompt-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 renderProfiles();
@@ -71,9 +71,9 @@ $('backup-import').onchange=async()=>{
     try{for(const [key,value] of entries)localStorage.setItem(key,JSON.stringify(value))}
     catch(e){for(const [key,value] of old){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}}throw e}
     history=data.history;profiles=data.profiles;if(Object.hasOwn(data,'research'))research=data.research;
-    renderOutput(null,'Backup restored');resetBatch();refresh();renderProfiles();renderResearch();
+    renderOutput(null);$('backup-status').textContent='Backup restored';resetBatch();refresh();renderProfiles();renderResearch();
     form.elements.trend.value='';$('trend-info').textContent='';
-  }catch(e){status.textContent='Import failed: '+e.message}finally{input.value=''}
+  }catch(e){$('backup-status').textContent='Import failed: '+e.message}finally{input.value=''}
 };
 loadReference();
 
@@ -87,7 +87,22 @@ $('trend-apply').onclick=()=>{const i=$('trend-library').value;if(i==='')return;
 $('trend-remove').onclick=()=>{const i=$('trend-library').value;if(i!==''&&confirm('Remove this research record?'))try{storeResearch(research.filter((_,j)=>j!==Number(i)));$('trend-info').textContent='Removed'}catch(e){$('trend-info').textContent=e.message}};
 renderResearch();
 
-const navLinks=[...document.querySelectorAll('.nav a')];navLinks.forEach(a=>a.addEventListener('click',()=>{navLinks.forEach(x=>x.classList.toggle('active',x===a))}));
+const navLinks=[...document.querySelectorAll('.nav a')];
+const screenNames=['create','history','backup','assets'];
+function renderScreen({moveFocus=false}={}){
+  const raw=location.hash.slice(1);
+  const legacy={'history-panel':'history','backup-panel':'backup','identity-panel':'assets'};
+  const name=screenNames.includes(raw)?raw:legacy[raw]||'create';
+  const screen=$(`${name}-screen`);
+  for(const key of screenNames)$(`${key}-screen`).hidden=key!==name;
+  document.body.dataset.screen=name;
+  for(const link of navLinks){const active=link.hash==='#'+name;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
+  if(name==='assets')$('asset-profile').textContent=form.elements.name.value.trim()||'No influencer selected';
+  if(moveFocus){window.scrollTo({top:0,behavior:'instant'});const title=screen.querySelector('h2');title.tabIndex=-1;title.focus({preventScroll:true})}
+}
+window.addEventListener('hashchange',()=>renderScreen({moveFocus:true}));
+renderScreen();
+
 
 let batch=[];const batchList=$('batch-list');
 function resetBatch(){batch=[];batchList.replaceChildren();$('batch-status').textContent='';$('batch-export').disabled=true}

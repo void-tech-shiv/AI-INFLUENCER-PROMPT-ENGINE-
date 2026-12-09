@@ -44,3 +44,6 @@
 
 ## 0.11.1
 - Add a mobile quick-generate bar and jump to the generated result.
+
+## 0.12.0
+- Split Create, History, Backup and Assets into separate, directly linkable screens.
