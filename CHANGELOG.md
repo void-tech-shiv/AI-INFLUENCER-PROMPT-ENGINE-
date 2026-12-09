@@ -35,3 +35,9 @@
 
 ## 0.10.0
 - Batch content planner for 7, 14 or 30 distinct drafts and JSON export. Drafts are not automatically saved or published.
+
+
+## 0.11.0
+- Reset old prompts and unsaved batches when switching identities.
+- Prevent duplicate complete looks without blocking individual components; add separate head direction and gaze controls.
+- Include research notes in versioned text backups and clarify the separate photo export.
