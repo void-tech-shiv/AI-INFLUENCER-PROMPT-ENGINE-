@@ -59,3 +59,6 @@
 
 ## 0.13.0
 - Redesign the desktop workspace to use the viewport, move Generate above the fold and balance inputs and outputs.
+
+## 0.14.0
+- Adapt the workbench from one to four useful columns without stretching form controls. Separate publishing copy and planning on wide displays.

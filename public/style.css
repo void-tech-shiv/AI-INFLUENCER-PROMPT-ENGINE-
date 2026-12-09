@@ -74,9 +74,9 @@ main{max-width:none;width:100%}
  .identity-actions{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
  .identity-actions button{min-height:46px}
  #identity-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
- #identity-panel>h2,#identity-panel>.helper,#identity-panel>.identity-actions,#identity-panel>label:has(textarea){grid-column:1/-1}
- #identity-panel>label:has(select){grid-row:3;grid-column:2}
- #identity-panel>label:has(input){grid-row:3;grid-column:1}
+ #identity-panel>h2,#identity-panel>.helper,#identity-panel>.identity-actions,#identity-panel>.identity-description{grid-column:1/-1}
+ #identity-panel>.identity-profiles{grid-row:3;grid-column:2}
+ #identity-panel>.identity-name{grid-row:3;grid-column:1}
  #identity-panel textarea{min-height:74px}
  .output-panel textarea{height:clamp(150px,29vh,330px);min-height:145px}
  .action-stack{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -89,3 +89,31 @@ main{max-width:none;width:100%}
  #identity-panel-assets #preview{grid-row:span 3;max-height:280px}
 }
 @media(max-width:760px){.identity-actions .generate{display:none}}
+
+/* Adaptive workbench: add useful columns rather than stretching a pair of cards. */
+.studio-output,.studio-support{min-width:0}
+#publish-panel .subpanel{padding-top:12px;margin-top:12px}
+#publish-panel .subpanel h3{font-size:14px}
+#batch-list{max-height:460px;overflow:auto}
+#batch-list:empty{margin:0;padding:0}
+.output-panel textarea{resize:vertical}
+@media(min-width:761px){
+  .hero{min-height:148px}
+  .workspace{grid-template-columns:minmax(0,9fr) minmax(0,11fr)}
+  .output-panel textarea{height:clamp(180px,27vh,285px)}
+}
+@media(min-width:1180px){
+  .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(260px,.8fr);gap:14px}
+  .studio-output{display:contents}
+  .output-panel,.studio-support{align-self:start}
+  .studio-support>.panel{padding:16px}
+  .studio-support>.panel p{font-size:14px}
+}
+@media(min-width:2200px){
+  .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(270px,.76fr) minmax(270px,.76fr)}
+  .studio-support{display:contents}
+}
+@media(max-width:760px){
+ .output-panel textarea{height:185px}
+ .studio-support>.panel{margin-bottom:14px}
+}
