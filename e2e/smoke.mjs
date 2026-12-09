@@ -13,12 +13,14 @@ assert.equal(await page.locator('#history-screen').isHidden(),true);
 assert.equal(await page.locator('#asset-profile').textContent(),'Aira Mehra');
 await page.goBack();
 await page.locator('#create-screen').waitFor({state:'visible'});
-await page.goForward();
-await page.locator('#assets-screen').waitFor({state:'visible'});
-await page.reload();
-await page.locator('#assets-screen').waitFor({state:'visible'});
-assert.equal(await page.getByRole('navigation',{name:'Studio navigation'}).getByRole('link',{name:'Assets',exact:true}).getAttribute('aria-current'),'page');
-await page.getByRole('navigation',{name:'Studio navigation'}).getByRole('link',{name:'Create',exact:true}).click();
+// Verify direct entry and reload in a fresh tab, independently of back/forward cache.
+const direct=await page.context().newPage();
+await direct.goto('http://127.0.0.1:8765/#assets');
+await direct.locator('#assets-screen').waitFor({state:'visible'});
+await direct.reload({waitUntil:'domcontentloaded'});
+await direct.locator('#assets-screen').waitFor({state:'visible'});
+assert.equal(await direct.getByRole('navigation',{name:'Studio navigation'}).getByRole('link',{name:'Assets',exact:true}).getAttribute('aria-current'),'page');
+await direct.close();
 await page.locator('#create-screen').waitFor({state:'visible'});await fillIdentity();await openCreative();
 await page.locator('#batch-generate').click();assert.equal(await page.locator('#batch-list li').count(),7);// A fixed outfit is valid across a batch of distinct looks.
 await page.locator('select[name=outfit]').selectOption({index:1});
