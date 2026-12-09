@@ -1,0 +1,42 @@
+import {chromium,firefox,webkit} from 'playwright';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {execFileSync} from 'node:child_process';
+execFileSync(process.execPath,['scripts/build-worker.mjs']);
+const {default:worker}=await import('../dist/worker.mjs');
+const server=http.createServer(async (req,res)=>{
+  const r=await worker.fetch(new Request('http://127.0.0.1'+req.url,{method:req.method}));
+  res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()));
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const name=process.env.BROWSER_ENGINE||'chromium';
+let browser;
+try{
+  browser=await ({chromium,firefox,webkit}[name]).launch();
+  const p=await browser.newPage({viewport:{width:320,height:650}});
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
+  const nav=p.getByRole('navigation',{name:'Studio navigation'});
+  await p.locator('#create-screen').waitFor({state:'visible'});
+  for(const [width,columns] of [[320,1],[390,1],[768,2],[1024,2],[1280,3],[1903,3],[2560,4]]){
+    await p.setViewportSize({width,height:900});
+    for(const screen of ['Assets','History','Backup','Create']){
+      await nav.getByRole('link',{name:screen,exact:true}).click();
+      await p.locator('#'+screen.toLowerCase()+'-screen').waitFor({state:'visible'});
+      assert.equal(await p.locator('section[id$="-screen"]:visible').count(),1);
+      const dimensions=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,columns:getComputedStyle(document.querySelector('#create-screen')).gridTemplateColumns.split(' ').length}));
+      assert.equal(dimensions.overflow,false,width+'px '+screen+' overflow');
+      if(screen==='Create')assert.equal(dimensions.columns,columns,width+'px columns');
+    }
+  }
+  await p.setViewportSize({width:360,height:640});
+  await p.locator('input[name=name]').fill('Test influencer');
+  await p.locator('textarea[name=identity]').fill('Fictional adult fashion model');
+  const quick=p.getByRole('button',{name:'Quick generate'});
+  const box=await quick.boundingBox();
+  assert.ok(box&&box.y+box.height<=641);
+  await quick.click();
+  assert.match(await p.locator('#output').inputValue(),/Test influencer/);
+  assert.deepEqual(errors,[]);
+  console.log(name+': 7 widths, 4 screens, mobile Generate passed');
+}finally{if(browser)await browser.close();server.close()}
