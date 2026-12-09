@@ -39,3 +39,16 @@ body:not([data-screen=create]) main{padding-bottom:28px}
   #creative-options{margin-top:8px}
 }
 @media(max-width:360px){.topbar .brand{letter-spacing:.04em}.field-grid{grid-template-columns:1fr}}
+
+/* Generated fashion examples are a decorative backdrop, never profile defaults. */
+#fashion-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg) 87%),url('/fashion-wall.webp') center top/660px auto repeat;opacity:.11}
+body{isolation:isolate}
+.hero{background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 38%,transparent 87%),url('/fashion-wall.webp') right center/auto 108% no-repeat,var(--panel)}
+.hero-art{display:none}
+.hero-copy{max-width:68%}
+html[data-theme=light] #fashion-backdrop{opacity:.08}
+@media(max-width:760px){
+ .hero{background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 20%,color-mix(in srgb,var(--bg) 86%,transparent) 57%,color-mix(in srgb,var(--bg) 48%,transparent)),url('/fashion-wall.webp') left 56% top 33%/auto 142% no-repeat,var(--panel)}
+ .hero-copy{max-width:100%}
+ #fashion-backdrop{opacity:.07;background-size:420px auto}
+}

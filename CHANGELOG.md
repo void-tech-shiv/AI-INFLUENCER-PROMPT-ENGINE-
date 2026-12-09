@@ -53,3 +53,6 @@
 
 ## 0.12.2
 - Start with a blank influencer identity and streamline the mobile layout with consistent controls and collapsible creative settings.
+
+## 0.12.3
+- Add a compressed fashion-photo wall with different opacity for phone and desktop.
