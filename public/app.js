@@ -108,9 +108,17 @@ function renderScreen({moveFocus=false}={}){
   const screen=$(`${name}-screen`);
   for(const key of screenNames)$(`${key}-screen`).hidden=key!==name;
   document.body.dataset.screen=name;
+  const intro={
+    create:['CREATE / WORKSPACE','Create a prompt','Set the identity, choose a format, and get a prompt ready to copy.'],
+    assets:['ASSETS / REFERENCES','Reference library','Manage the approved image for your active influencer.'],
+    history:['HISTORY / SAVED WORK','Saved prompts','Find and reuse prompts you saved on this device.'],
+    backup:['BACKUP / LOCAL DATA','Backup and restore','Move your text workspace between browsers or keep a local copy.']
+  }[name];
+  [$('view-kicker').textContent,$('view-title').textContent,$('view-description').textContent]=intro;
+
   for(const link of navLinks){const active=link.hash==='#'+name;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
   if(name==='assets')$('asset-profile').textContent=form.elements.name.value.trim()||'No influencer selected';
-  if(moveFocus){window.scrollTo({top:0,behavior:'instant'});const title=screen.querySelector('h2');title.tabIndex=-1;title.focus({preventScroll:true})}
+  if(moveFocus){window.scrollTo({top:0,behavior:'instant'});const title=$('view-title');title.tabIndex=-1;title.focus({preventScroll:true})}
 }
 function navigateScreen(name){
   if(location.hash!=='#'+name)window.history.pushState(null,'','#'+name);

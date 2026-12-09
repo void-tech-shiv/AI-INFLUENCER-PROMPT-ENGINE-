@@ -18,6 +18,10 @@ try{
   await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const nav=p.getByRole('navigation',{name:'Studio navigation'});
   await p.locator('#create-screen').waitFor({state:'visible'});
+  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.15.0');
+  assert.equal(await p.locator('.studio-sidebar').isVisible(),true);
+  const titles={Create:'Create a prompt',Assets:'Reference library',History:'Saved prompts',Backup:'Backup and restore'};
+
   assert.equal(await p.locator('#creative-options').getAttribute('open'),null);
   assert.equal(await p.locator('#batch-generate').isDisabled(),true);
   for(const [width,columns] of [[320,1],[390,1],[768,2],[1024,2],[1280,3],[1903,3],[2560,4]]){
@@ -26,6 +30,7 @@ try{
       await nav.getByRole('link',{name:screen,exact:true}).click();
       await p.locator('#'+screen.toLowerCase()+'-screen').waitFor({state:'visible'});
       assert.equal(await p.locator('section[id$="-screen"]:visible').count(),1);
+      assert.equal(await p.locator('#view-title').textContent(),titles[screen]);
       if(screen==='Assets'&&width===390)for(const id of ['reference','reference-save','reference-delete','reference-download'])assert.equal(await p.locator('#'+id).isDisabled(),true);
       if(screen==='History'&&width===390){assert.equal(await p.locator('#history-empty').isVisible(),true);assert.equal(await p.locator('#history-controls').isHidden(),true)}
       if(screen==='Backup'&&width===390)assert.equal(await p.locator('.backup-actions .utility-card').count(),2);

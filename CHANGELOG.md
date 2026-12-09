@@ -65,3 +65,6 @@
 
 ## 0.14.1
 - Compact Assets, History and Backup; add meaningful empty states, disable invalid actions, and collapse advanced controls by default.
+
+## 0.15.0
+- Replace the visual shell with a studio sidebar, step-based Create workflow, and dedicated layouts for Assets, History and Backup.
