@@ -18,7 +18,7 @@ function renderOutput(draft, message=''){
   status.textContent=message;
 }
 renderOutput(null);
-function refresh(){ $('history').textContent=history.length+' saved prompts';const list=$('history-list');list.replaceChildren();for(const h of history.filter(h=>[h.name,h.outfit,h.location,h.pose].some(v=>canonical(v).includes(canonical($('history-search').value)))).slice(-50).reverse()){const li=document.createElement('li');li.textContent=h.name+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View prompt';b.onclick=()=>{location.hash='create';renderOutput(h,'History: '+h.name);requestAnimationFrame(()=>{$('result-heading').focus({preventScroll:true});$('result-heading').scrollIntoView({block:'start'})})};li.append(b);list.append(li)}}
+function refresh(){ $('history').textContent=history.length+' saved prompts';const list=$('history-list');list.replaceChildren();for(const h of history.filter(h=>[h.name,h.outfit,h.location,h.pose].some(v=>canonical(v).includes(canonical($('history-search').value)))).slice(-50).reverse()){const li=document.createElement('li');li.textContent=h.name+' — '+h.outfit+' / '+h.location;const b=document.createElement('button');b.textContent='View prompt';b.onclick=()=>{navigateScreen('create');renderOutput(h,'History: '+h.name);requestAnimationFrame(()=>{$('result-heading').focus({preventScroll:true});$('result-heading').scrollIntoView({block:'start'})})};li.append(b);list.append(li)}}
 $('history-search').addEventListener('input',refresh);
 function persist(){try{localStorage.setItem('aip-history',JSON.stringify(history));refresh();return true}catch{status.textContent='Browser storage unavailable';return false}}
 form.addEventListener('submit',e=>{
@@ -101,7 +101,17 @@ function renderScreen({moveFocus=false}={}){
   if(name==='assets')$('asset-profile').textContent=form.elements.name.value.trim()||'No influencer selected';
   if(moveFocus){window.scrollTo({top:0,behavior:'instant'});const title=screen.querySelector('h2');title.tabIndex=-1;title.focus({preventScroll:true})}
 }
-window.addEventListener('hashchange',()=>renderScreen({moveFocus:true}));
+function navigateScreen(name){
+  if(location.hash!=='#'+name)window.history.pushState(null,'','#'+name);
+  renderScreen({moveFocus:true});
+}
+for(const link of navLinks)link.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();navigateScreen(link.hash.slice(1));
+});
+function onScreenNavigation(){renderScreen({moveFocus:true})}
+window.addEventListener('popstate',onScreenNavigation);
+window.addEventListener('hashchange',onScreenNavigation);
 renderScreen();
 
 

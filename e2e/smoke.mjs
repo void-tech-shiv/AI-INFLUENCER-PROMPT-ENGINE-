@@ -11,10 +11,14 @@ await page.getByRole('link',{name:'Assets',exact:true}).click();
 await page.locator('#assets-screen').waitFor({state:'visible'});
 assert.equal(await page.locator('#history-screen').isHidden(),true);
 assert.equal(await page.locator('#asset-profile').textContent(),'Aira Mehra');
+await page.goBack();
+await page.locator('#create-screen').waitFor({state:'visible'});
+await page.goForward();
+await page.locator('#assets-screen').waitFor({state:'visible'});
 await page.reload();
 await page.locator('#assets-screen').waitFor({state:'visible'});
 assert.equal(await page.getByRole('link',{name:'Assets',exact:true}).getAttribute('aria-current'),'page');
-await page.goBack();
+await page.getByRole('link',{name:'Create',exact:true}).click();
 await page.locator('#create-screen').waitFor({state:'visible'});await fillIdentity();await openCreative();
 await page.locator('#batch-generate').click();assert.equal(await page.locator('#batch-list li').count(),7);// A fixed outfit is valid across a batch of distinct looks.
 await page.locator('select[name=outfit]').selectOption({index:1});
