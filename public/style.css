@@ -52,3 +52,40 @@ html[data-theme=light] #fashion-backdrop{opacity:.08}
  .hero-copy{max-width:100%}
  #fashion-backdrop{opacity:.07;background-size:420px auto}
 }
+
+/* Wide Creator Studio: short masthead and an edge-to-edge workbench. */
+main{max-width:none;width:100%}
+.identity-actions{display:grid;gap:8px}
+.identity-actions .generate{margin:8px 0 0}
+@media(min-width:761px){
+ main{padding:clamp(12px,1.25vw,24px) clamp(12px,1.25vw,24px) 32px}
+ .hero{min-height:174px;padding:12px 22px 20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 36%,color-mix(in srgb,var(--bg) 72%,transparent) 62%,transparent 95%),url('/fashion-wall.webp') right 38% center/auto 240% no-repeat,var(--panel)}
+ .hero:before{display:none}
+ .hero-copy{padding-top:13px;max-width:78%}
+ .hero .eyebrow,.hero .metrics{display:none}
+ .hero h1{font-size:clamp(30px,3.15vw,58px);line-height:1.05}
+ .hero h1 br{display:none}
+ .hero-copy>p:not(.eyebrow){margin:6px 0 0;font-size:15px}
+ .nav{margin-block:10px 14px;min-height:52px;background:var(--panel);border-radius:13px}
+ .nav a{min-height:40px;border-radius:8px}
+ .workspace{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:14px;align-items:start}
+ .panel{border-radius:14px;padding:18px 20px}
+ .panel h2{margin-bottom:10px}
+ .identity-actions{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ .identity-actions button{min-height:46px}
+ #identity-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+ #identity-panel>h2,#identity-panel>.helper,#identity-panel>.identity-actions,#identity-panel>label:has(textarea){grid-column:1/-1}
+ #identity-panel>label:has(select){grid-row:3;grid-column:2}
+ #identity-panel>label:has(input){grid-row:3;grid-column:1}
+ #identity-panel textarea{min-height:74px}
+ .output-panel textarea{height:clamp(150px,29vh,330px);min-height:145px}
+ .action-stack{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .solo-screen{width:100%}
+ .solo-screen>div{min-height:280px}
+ #history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;max-height:none;padding-left:0;list-style:none}
+ #history-list li{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}
+ #backup-panel,#identity-panel-assets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;gap:8px 14px}
+ #backup-panel h2,#backup-panel>.helper,#backup-panel>p,#identity-panel-assets h2,#identity-panel-assets>p{grid-column:1/-1}
+ #identity-panel-assets #preview{grid-row:span 3;max-height:280px}
+}
+@media(max-width:760px){.identity-actions .generate{display:none}}

@@ -56,3 +56,6 @@
 
 ## 0.12.3
 - Add a compressed fashion-photo wall with different opacity for phone and desktop.
+
+## 0.13.0
+- Redesign the desktop workspace to use the viewport, move Generate above the fold and balance inputs and outputs.
