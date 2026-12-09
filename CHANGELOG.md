@@ -47,3 +47,6 @@
 
 ## 0.12.0
 - Split Create, History, Backup and Assets into separate, directly linkable screens.
+
+## 0.12.1
+- Order navigation as Create, Assets, History, Backup and clarify that generated output is text.
