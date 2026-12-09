@@ -41,3 +41,6 @@
 - Reset old prompts and unsaved batches when switching identities.
 - Prevent duplicate complete looks without blocking individual components; add separate head direction and gaze controls.
 - Include research notes in versioned text backups and clarify the separate photo export.
+
+## 0.11.1
+- Add a mobile quick-generate bar and jump to the generated result.

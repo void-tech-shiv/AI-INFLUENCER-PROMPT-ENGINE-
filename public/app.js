@@ -13,6 +13,7 @@ function renderOutput(draft, message=''){
   $('social').textContent=draft?[draft.caption,draft.hashtags].filter(Boolean).join(' '):'';
   $('accessibility').textContent=draft?[draft.altText,draft.disclosure].filter(Boolean).join(' '):'';
   for(const id of outputActions) $(id).disabled=!draft;
+  $('quick-result').hidden=!draft;
   status.textContent=message;
 }
 renderOutput(null);
@@ -25,7 +26,10 @@ form.addEventListener('submit',e=>{
     const data=Object.fromEntries(new FormData(form));
     data.name=data.name.trim();
     renderOutput(generate(data,history.filter(h=>canonical(h.name)===canonical(data.name))),'Prompt ready');
-    if(matchMedia('(max-width:760px)').matches)$('output').scrollIntoView({block:'center',behavior:'auto'});
+    if(matchMedia('(max-width:760px)').matches){
+      const heading=$('result-heading');
+      heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'auto'});
+    }
   }catch(err){renderOutput(null,err.message)}
 });
 $('copy').onclick=async()=>{if(!current)return;try{await navigator.clipboard.writeText($('output').value);status.textContent='Copied'}catch{$('output').select();status.textContent='Select and copy manually'}};

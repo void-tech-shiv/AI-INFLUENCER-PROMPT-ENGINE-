@@ -32,6 +32,18 @@ await page.locator('#backup-import').setInputFiles(await download.path());
 await page.waitForFunction(()=>document.querySelector('#status').textContent==='Backup restored');
 assert.equal(await page.locator('#trend-library option').count(),2);
 assert.equal(await page.locator('#output').inputValue(),'');
+await page.setViewportSize({width:360,height:800});
+await page.goto('http://127.0.0.1:8765');
+const quick=page.getByRole('button',{name:'Quick generate'});
+assert.equal(await quick.isVisible(),true);
+assert.equal(await quick.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),true);
+assert.equal(await page.locator('#quick-result').isHidden(),true);
+await quick.click();
+assert.match(await page.locator('#output').inputValue(),/Aira Mehra/);
+assert.equal(await page.locator('#quick-result').isVisible(),true);
+assert.equal(await page.locator('#result-heading').evaluate(el=>document.activeElement===el),true);
+await page.setViewportSize({width:1100,height:900});
+assert.equal(await quick.isHidden(),true);
 if(process.env.REVIEW_CAPTURE){
   await page.goto('http://127.0.0.1:8765');
   await page.screenshot({path:'/tmp/prompt-desktop.png',fullPage:true});
