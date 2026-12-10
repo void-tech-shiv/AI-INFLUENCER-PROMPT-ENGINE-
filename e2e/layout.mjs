@@ -18,14 +18,23 @@ try{
   await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const nav=p.getByRole('navigation',{name:'Studio navigation'});
   await p.locator('#create-screen').waitFor({state:'visible'});
-  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.15.0');
+  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.15.1');
   assert.equal(await p.locator('.studio-sidebar').isVisible(),true);
   const titles={Create:'Create a prompt',Assets:'Reference library',History:'Saved prompts',Backup:'Backup and restore'};
 
   assert.equal(await p.locator('#creative-options').getAttribute('open'),null);
   assert.equal(await p.locator('#batch-generate').isDisabled(),true);
-  for(const [width,columns] of [[320,1],[390,1],[768,2],[1024,2],[1280,3],[1903,3],[2560,4]]){
+  for(const [width,columns] of [[320,1],[390,1],[768,2],[1024,2],[1280,3],[1919,3],[2560,4]]){
     await p.setViewportSize({width,height:900});
+    const rail=await p.locator('.studio-sidebar').boundingBox();
+    const main=await p.locator('#studio-main').boundingBox();
+    assert.ok(rail&&main);
+    if(width>=1024){
+      assert.ok(Math.abs(rail.width-Math.min(240,Math.max(196,width*.125)))<1,width+'px rail width');
+      assert.ok(main.x>=rail.x+rail.width-1,width+'px side-by-side');
+    }else{
+      assert.ok(main.y>=rail.y+rail.height-1,width+'px top navigation');
+    }
     for(const screen of ['Assets','History','Backup','Create']){
       await nav.getByRole('link',{name:screen,exact:true}).click();
       await p.locator('#'+screen.toLowerCase()+'-screen').waitFor({state:'visible'});
