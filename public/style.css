@@ -103,7 +103,7 @@ footer{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--line)}
  #identity-panel>.identity-name{grid-column:1;grid-row:4}
 }
 @media(min-width:1024px){
- .studio-shell{grid-template-columns:180px minmax(0,1fr)}
+ .studio-shell{grid-template-columns:clamp(196px,12.5vw,240px) minmax(0,1fr)}
  .studio-sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:stretch;gap:17px;padding:20px 13px;border-right:1px solid var(--line);border-bottom:0}
  .studio-brand{padding:3px 2px}
  .nav{display:grid;grid-template-columns:minmax(0,1fr);border:0;padding:0;background:transparent;gap:5px}
@@ -120,7 +120,6 @@ footer{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--line)}
  .heading-art{min-height:104px}
 }
 @media(min-width:2200px){
- .studio-shell{grid-template-columns:216px minmax(0,1fr)}
  .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(230px,.71fr) minmax(230px,.71fr)}
  .studio-support{display:contents}
 }

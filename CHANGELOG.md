@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1
+
+- Widen desktop navigation proportionally without changing phone and tablet tabs.
+- Check desktop rail widths and top navigation in the responsive layout suite.
+
 ## 0.1.0
 - Browser prompt studio, nine platform options, three ratios, local history, JSON export and core unit tests.
 
