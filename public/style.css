@@ -154,3 +154,19 @@ footer{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--line)}
  .studio-heading{position:relative;isolation:isolate}
  .studio-heading::before{content:"";position:absolute;z-index:-1;inset:0 0 0 46%;border-radius:8px;background:linear-gradient(90deg,var(--bg),transparent),url('/fashion-wall.webp') 70% 26%/auto 122%;opacity:.35}
 }
+
+/* The public lookbook is separate from local identity references. */
+#assets-screen{width:100%;max-width:1440px}
+#assets-screen>.utility-grid{margin-top:16px;max-width:1050px}
+.aira-gallery-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+.aira-gallery-header h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+.aira-pack-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--field);color:var(--ink);font-weight:700;text-decoration:none}
+.aira-pack-link:hover{border-color:var(--accent)}
+.aira-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px}
+.aira-look{min-width:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.aira-look:last-child{grid-column:auto}
+.aira-look a{display:block;overflow:hidden;border-radius:9px 9px 0 0}
+.aira-look img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:var(--raised);color:var(--muted)}
+.aira-look figcaption{display:grid;gap:1px;padding:8px 10px;min-width:0;font-size:13px}
+.aira-look figcaption span{color:var(--muted);font-size:12px}
+@media(max-width:430px){.aira-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aira-look figcaption{padding:7px}}

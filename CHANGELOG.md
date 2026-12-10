@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2
+
+- Add the public 22-image Aira Mehra lookbook and GitHub ZIP to Assets.
+- Keep local identity references separate from the published gallery.
+
 ## 0.15.1
 
 - Widen desktop navigation proportionally without changing phone and tablet tabs.

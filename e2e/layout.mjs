@@ -14,11 +14,12 @@ let browser;
 try{
   browser=await ({chromium,firefox,webkit}[name]).launch();
   const p=await browser.newPage({viewport:{width:320,height:650}});
+  await p.route('https://raw.githubusercontent.com/**', route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'}));
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const nav=p.getByRole('navigation',{name:'Studio navigation'});
   await p.locator('#create-screen').waitFor({state:'visible'});
-  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.15.1');
+  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.15.2');
   assert.equal(await p.locator('.studio-sidebar').isVisible(),true);
   const titles={Create:'Create a prompt',Assets:'Reference library',History:'Saved prompts',Backup:'Backup and restore'};
 
@@ -40,6 +41,10 @@ try{
       await p.locator('#'+screen.toLowerCase()+'-screen').waitFor({state:'visible'});
       assert.equal(await p.locator('section[id$="-screen"]:visible').count(),1);
       assert.equal(await p.locator('#view-title').textContent(),titles[screen]);
+      if(screen==='Assets'){
+        assert.equal(await p.locator('.aira-look img').count(),22);
+        assert.match(await p.getByRole('link',{name:'Download all 22 · ZIP'}).getAttribute('href'),/aira-lookbook-v1\.zip$/);
+      }
       if(screen==='Assets'&&width===390)for(const id of ['reference','reference-save','reference-delete','reference-download'])assert.equal(await p.locator('#'+id).isDisabled(),true);
       if(screen==='History'&&width===390){assert.equal(await p.locator('#history-empty').isVisible(),true);assert.equal(await p.locator('#history-controls').isHidden(),true)}
       if(screen==='Backup'&&width===390)assert.equal(await p.locator('.backup-actions .utility-card').count(),2);
