@@ -21,7 +21,7 @@ try{
   await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const nav=p.getByRole('navigation',{name:'Studio navigation'});
   await p.locator('#create-screen').waitFor({state:'visible'});
-  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.16.0');
+  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.16.1');
   assert.equal(await p.locator('.studio-sidebar').isVisible(),true);
   const titles={Create:'Create a prompt',Assets:'Reference library',History:'Saved prompts',Backup:'Backup and restore'};
 

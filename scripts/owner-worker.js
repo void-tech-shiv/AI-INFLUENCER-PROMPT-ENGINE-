@@ -21,16 +21,30 @@ async function getOwnerKeys(issuer,force=false){
   ownerKeys={issuer,keys,until:Date.now()+300000};
   return keys;
 }
-async function authorizedOwner(req,env){
+async function authorizedOwner(req,env,ctx){
   if(new URL(req.url).origin!==STUDIO_ORIGIN || !env?.OWNER_EMAIL || !env?.ACCESS_AUD || !/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_TEAM||''))return false;
-  const raw=req.headers.get('Cf-Access-Jwt-Assertion')||'';
+  const expectedEmail=env.OWNER_EMAIL.toLowerCase();
+  // Use the runtime's verified Access context for a browser login when available.
+  // The audience and exact owner email still have to match this application.
+  if(ctx?.access?.aud===env.ACCESS_AUD){
+    try{
+      const identity=await ctx.access.getIdentity();
+      if(typeof identity?.email==='string' && identity.email.toLowerCase()===expectedEmail)return true;
+    }catch{/* Fall back to a cryptographically verified application token. */}
+  }
+  const fromHeader=req.headers.get('Cf-Access-Jwt-Assertion');
+  const fromCookie=(req.headers.get('Cookie')||'').match(/(?:^|;\s*)CF_Authorization=([A-Za-z0-9_.-]+)(?=;|$)/)?.[1];
+  for(const raw of new Set([fromHeader,fromCookie]))if(await verifyOwnerToken(raw,env,expectedEmail))return true;
+  return false;
+}
+async function verifyOwnerToken(raw,env,expectedEmail){
   if(!raw||raw.length>8192)return false;
   const p=raw.split('.');if(p.length!==3)return false;
   try{
     const [head,payload,signature]=p;
     const h=tokenJSON(head), c=tokenJSON(payload), now=Math.floor(Date.now()/1000), issuer='https://'+env.ACCESS_TEAM;
     if(h.alg!=='RS256'||typeof h.kid!=='string'||c.iss!==issuer||
-       ![c.aud].flat().includes(env.ACCESS_AUD)||c.email?.toLowerCase()!==env.OWNER_EMAIL.toLowerCase()||
+       ![c.aud].flat().includes(env.ACCESS_AUD)||typeof c.email!=='string'||c.email.toLowerCase()!==expectedEmail||
        typeof c.exp!=='number'||c.exp<=now||(c.nbf!=null&&(typeof c.nbf!=='number'||c.nbf>now)))return false;
     let key=(await getOwnerKeys(issuer)).find(j=>j.kid===h.kid&&j.kty==='RSA'&&(!j.alg||j.alg==='RS256'));
     // Refresh once for rotation, throttled by the cache duration on subsequent valid keys.
@@ -85,8 +99,13 @@ async function saveLookbookPhoto(req,url,env){
     return jsonOwner({saved:true,commitUrl:'https://github.com/'+LOOKBOOK_REPO+'/commit/'+sha});
   }catch{return jsonOwner({error:'GitHub could not confirm the save. Check the archive before retrying.'},502);}
 }
-async function serveOwner(request,url,env){
-  if(!await authorizedOwner(request,env))return jsonOwner({error:'Owner sign-in required.'},403);
+async function serveOwner(request,url,env,ctx){
+  if(!await authorizedOwner(request,env,ctx)){
+    if(request.method==='GET'&&(url.pathname==='/owner'||url.pathname==='/owner/')){
+      return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner sign-in | Prompt Studio</title><h1>Owner sign-in required</h1><p>Use the one-time code sent to your approved email. There is no password.</p><p>If you just signed in, <a href="/cdn-cgi/access/logout">sign out</a> and open <a href="/owner">Owner dashboard</a> again.</p>',{status:403,headers:{...publicHeaders('owner/index.html'),...PRIVATE_HEADERS}});
+    }
+    return jsonOwner({error:'Owner sign-in required.'},403);
+  }
   if(url.pathname==='/owner/api/stats'&&request.method==='GET'){
     if(!env.ANALYTICS)return jsonOwner({error:'Visits are not configured yet.'},503);
     try{return jsonOwner(await dailyStats(env.ANALYTICS));}catch{return jsonOwner({error:'Visits temporarily unavailable.'},503);}

@@ -5,10 +5,10 @@ function publicHeaders(key){
 }
 export default {async fetch(request,env,ctx){
   const u=new URL(request.url), head=request.method==='HEAD';
-  if(u.pathname==='/owner'||u.pathname.startsWith('/owner/'))return serveOwner(request,u,env);
+  if(u.pathname==='/owner'||u.pathname.startsWith('/owner/'))return serveOwner(request,u,env,ctx);
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
   if(u.pathname.startsWith('/lookbook/'))return serveLookbook(request,u,env,ctx);
-  if(u.pathname==='/health')return new Response(head?null:JSON.stringify({ok:true,version:'0.16.0'}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+  if(u.pathname==='/health')return new Response(head?null:JSON.stringify({ok:true,version:'0.16.1'}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
   if(u.pathname==='/fashion-wall.webp')return new Response(head?null:Uint8Array.from(atob(fashionWall),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/webp','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
   const key=u.pathname==='/'?'index.html':u.pathname.slice(1);
   if(!Object.hasOwn(assets,key)||key.startsWith('owner/'))return new Response(head?null:'Not found',{status:404});

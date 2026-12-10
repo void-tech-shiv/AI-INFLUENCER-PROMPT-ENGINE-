@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1
+
+- Accept a verified Cloudflare Access browser session on owner routes without relying on one header.
+
 ## 0.16.0
 
 - Add an owner-only dashboard with daily India-time visits and a GitHub lookbook save flow.

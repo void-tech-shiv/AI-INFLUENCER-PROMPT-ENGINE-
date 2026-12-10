@@ -66,3 +66,17 @@ test('analytics rolls daily in IST, filters non-visits, and zero-fills 14 days',
  const pending=[];assert.equal((await req('/',browser,{ANALYTICS:db},{waitUntil:p=>pending.push(p)})).status,200);
  await Promise.all(pending);assert.equal(writes,1);
 });
+
+test('verified browser Access context and signed cookie work; unverified claims do not',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>{assert.equal(url,issuer+'/cdn-cgi/access/certs');return Response.json({keys:[jwk]})});
+ const ctx=(aud=e.ACCESS_AUD,email=e.OWNER_EMAIL)=>({access:{aud,async getIdentity(){return{email}}}});
+ assert.equal((await req('/owner',{},e,ctx())).status,200);
+ assert.equal((await req('/owner/api/photos',{},e,ctx())).status,200);
+ assert.equal((await req('/owner',{host:'https://studio.workers.dev'},e,ctx())).status,403);
+ assert.equal((await req('/owner',{},e,ctx('wrong'))).status,403);
+ assert.equal((await req('/owner',{},e,ctx(e.ACCESS_AUD,'other@example.com'))).status,403);
+ assert.equal((await req('/owner',{headers:{Cookie:'x=1; CF_Authorization='+jwt()}})).status,200);
+ assert.equal((await req('/owner',{token:jwt({},true),headers:{Cookie:'CF_Authorization='+jwt()}})).status,200);
+ assert.equal((await req('/owner',{headers:{Cookie:'CF_Authorization='+jwt({},true)}})).status,403);
+ assert.equal((await req('/owner',{headers:{'Cf-Access-Authenticated-User-Email':e.OWNER_EMAIL}})).status,403);
+});
