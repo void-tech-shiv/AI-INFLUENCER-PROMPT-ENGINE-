@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Owner dashboard | Prompt Studio</title>
+<link rel="stylesheet" href="/style.css?layout=0160"><link rel="stylesheet" href="/owner/owner.css"></head>
+<body><main class="owner-shell"><header class="owner-header">
+<div><p class="owner-kicker">PROMPT STUDIO</p><h1>Owner dashboard</h1></div>
+<nav aria-label="Owner links"><a href="/#assets">Back to Studio</a><a href="/cdn-cgi/access/logout">Sign out</a></nav>
+</header><section class="panel owner-card" aria-labelledby="visits-title">
+<p class="owner-kicker">WEBSITE TRAFFIC · INDIA TIME</p>
+<h2 id="visits-title">Daily visits</h2>
+<p>Public page loads, not unique people. Counting started when this dashboard launched.</p>
+<div class="visit-totals"><div><span>Today</span><strong id="today">—</strong></div><div><span>Last 7 days</span><strong id="week">—</strong></div><div><span>Last 14 days</span><strong id="total">—</strong></div></div>
+<div class="owner-table"><table><caption>Last 14 days</caption><thead><tr><th scope="col">Date</th><th scope="col">Visits</th></tr></thead><tbody id="daily-rows"></tbody></table></div>
+<p id="visits-status" role="status">Loading visits…</p>
+</section><section class="panel owner-card" aria-labelledby="save-title">
+<p class="owner-kicker">PUBLIC AIRA LOOKBOOK</p><h2 id="save-title">Save an edited photo to GitHub</h2>
+<p>Choose an existing public Aira photo and your edited copy. Saving makes a new GitHub commit and keeps the previous version in history. It does not replace the live gallery image.</p>
+<form id="owner-save-form">
+<label>Replace in the public GitHub archive<select id="owner-target" required disabled></select></label>
+<label>Edited image<input id="owner-file" type="file" accept="image/jpeg,image/png,image/webp" required disabled></label>
+<img id="owner-preview" alt="Preview of the edited photo you selected" hidden>
+<label class="owner-confirm"><input id="owner-public" type="checkbox" required disabled> This is a public Aira image, not a private reference.</label>
+<button class="primary" id="owner-save" type="submit" disabled>Save to GitHub</button>
+<p id="owner-status" role="status">Checking GitHub setup…</p>
+<a id="commit-link" hidden target="_blank" rel="noopener noreferrer">Open the commit on GitHub</a>
+</form></section>
+</main><script src="/owner/owner.js" type="module"></script></body></html>

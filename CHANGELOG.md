@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0
+
+- Add an owner-only dashboard with daily India-time visits and a GitHub lookbook save flow.
+- Add searchable prompt guides, distinct metadata, a canonical URL and a sitemap.
+
 ## 0.15.5
 
 - Serve all 60 Aira photos from the Studio domain, with larger gallery tiles.
