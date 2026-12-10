@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.4
+
+- Restore 39 earlier Aira looks below the current gallery and include them in the GitHub pack.
+
 ## 0.15.3
 
 - Remove Post 43 from the Aira lookbook and current photo pack.

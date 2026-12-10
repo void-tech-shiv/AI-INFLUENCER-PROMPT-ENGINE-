@@ -170,3 +170,6 @@ footer{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--line)}
 .aira-look figcaption{display:grid;gap:1px;padding:8px 10px;min-width:0;font-size:13px}
 .aira-look figcaption span{color:var(--muted);font-size:12px}
 @media(max-width:430px){.aira-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aira-look figcaption{padding:7px}}
+
+.aira-archive{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.aira-archive h3{font-size:18px;margin:0 0 12px}
