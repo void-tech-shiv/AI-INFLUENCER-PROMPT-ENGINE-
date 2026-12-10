@@ -110,7 +110,7 @@ function renderScreen({moveFocus=false}={}){
   document.body.dataset.screen=name;
   const intro={
     create:['CREATE / WORKSPACE','Create a prompt','Set the identity, choose a format, and get a prompt ready to copy.'],
-    assets:['ASSETS / REFERENCES','Reference library','Manage the approved image for your active influencer.'],
+    assets:['ASSETS / REFERENCES','Reference library','Browse Aira’s lookbook or manage private references for your active influencer.'],
     history:['HISTORY / SAVED WORK','Saved prompts','Find and reuse prompts you saved on this device.'],
     backup:['BACKUP / LOCAL DATA','Backup and restore','Move your text workspace between browsers or keep a local copy.']
   }[name];
@@ -127,6 +127,13 @@ function navigateScreen(name){
 for(const link of navLinks)link.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();navigateScreen(link.hash.slice(1));
+});
+$('quick-result').addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const heading=$('result-heading');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start'});
 });
 function onScreenNavigation(){renderScreen({moveFocus:true})}
 window.addEventListener('popstate',onScreenNavigation);

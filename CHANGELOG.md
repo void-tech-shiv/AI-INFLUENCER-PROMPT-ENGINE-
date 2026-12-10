@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.5
+
+- Serve all 60 Aira photos from the Studio domain, with larger gallery tiles.
+- Fix the mobile View result link and verify gallery image decoding.
+
 ## 0.15.4
 
 - Restore 39 earlier Aira looks below the current gallery and include them in the GitHub pack.

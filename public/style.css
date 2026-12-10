@@ -162,7 +162,7 @@ footer{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--line)}
 .aira-gallery-header h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
 .aira-pack-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--field);color:var(--ink);font-weight:700;text-decoration:none}
 .aira-pack-link:hover{border-color:var(--accent)}
-.aira-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px}
+.aira-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr));gap:12px}
 .aira-look{min-width:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .aira-look:last-child{grid-column:auto}
 .aira-look a{display:block;overflow:hidden;border-radius:9px 9px 0 0}
@@ -173,3 +173,5 @@ footer{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--line)}
 
 .aira-archive{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 .aira-archive h3{font-size:18px;margin:0 0 12px}
+
+.aira-look img{image-rendering:auto}
