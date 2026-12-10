@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.2
+
+- Show daily visits as a compact chart and collapse the exact daily counts under View details.
+
 ## 0.16.1
 
 - Accept a verified Cloudflare Access browser session on owner routes without relying on one header.

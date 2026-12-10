@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Owner dashboard | Prompt Studio</title>
-<link rel="stylesheet" href="/style.css?layout=0161"><link rel="stylesheet" href="/owner/owner.css"></head>
+<link rel="stylesheet" href="/style.css?layout=0162"><link rel="stylesheet" href="/owner/owner.css"></head>
 <body><main class="owner-shell"><header class="owner-header">
 <div><p class="owner-kicker">PROMPT STUDIO</p><h1>Owner dashboard</h1></div>
 <nav aria-label="Owner links"><a href="/#assets">Back to Studio</a><a href="/cdn-cgi/access/logout">Sign out</a></nav>
@@ -10,7 +10,17 @@
 <h2 id="visits-title">Daily visits</h2>
 <p>Public page loads, not unique people. Counting started when this dashboard launched.</p>
 <div class="visit-totals"><div><span>Today</span><strong id="today">—</strong></div><div><span>Last 7 days</span><strong id="week">—</strong></div><div><span>Last 14 days</span><strong id="total">—</strong></div></div>
+<figure class="visit-chart" id="visit-chart" hidden>
+<figcaption><strong>Visits by day</strong><span>Last 14 days</span></figcaption>
+<div class="visit-chart-grid">
+<div class="visit-axis" aria-hidden="true"><span id="visit-scale-max"></span><span>0</span></div>
+<svg id="visit-bars" viewBox="0 0 560 100" preserveAspectRatio="none" role="img" aria-label="Daily page visits" focusable="false"></svg>
+<div class="visit-dates" id="visit-dates" aria-hidden="true"></div>
+</div>
+</figure>
+<details id="visit-details" class="visit-details" hidden><summary>View details</summary>
 <div class="owner-table"><table><caption>Last 14 days</caption><thead><tr><th scope="col">Date</th><th scope="col">Visits</th></tr></thead><tbody id="daily-rows"></tbody></table></div>
+</details>
 <p id="visits-status" role="status">Loading visits…</p>
 </section><section class="panel owner-card" aria-labelledby="save-title">
 <p class="owner-kicker">PUBLIC AIRA LOOKBOOK</p><h2 id="save-title">Save an edited photo to GitHub</h2>
