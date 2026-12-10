@@ -19,7 +19,7 @@ try{
   await p.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'domcontentloaded'});
   const nav=p.getByRole('navigation',{name:'Studio navigation'});
   await p.locator('#create-screen').waitFor({state:'visible'});
-  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.15.2');
+  assert.equal(await p.locator('body').getAttribute('data-studio-version'),'0.15.3');
   assert.equal(await p.locator('.studio-sidebar').isVisible(),true);
   const titles={Create:'Create a prompt',Assets:'Reference library',History:'Saved prompts',Backup:'Backup and restore'};
 
@@ -42,8 +42,12 @@ try{
       assert.equal(await p.locator('section[id$="-screen"]:visible').count(),1);
       assert.equal(await p.locator('#view-title').textContent(),titles[screen]);
       if(screen==='Assets'){
-        assert.equal(await p.locator('.aira-look img').count(),22);
-        assert.match(await p.getByRole('link',{name:'Download all 22 · ZIP'}).getAttribute('href'),/aira-lookbook-v1\.zip$/);
+        assert.equal(await p.locator('.aira-look img').count(),21);
+        assert.equal(await p.locator('.aira-look img[src$="/post-43.webp"]').count(),0);
+        assert.equal(await p.locator('.aira-look figcaption span').filter({hasText:/^Post \d+$/}).count(),0);
+        assert.equal(await p.getByText('Rainy city walk',{exact:true}).isVisible(),true);
+        assert.equal(await p.getByText('Market street',{exact:true}).isVisible(),true);
+        assert.match(await p.getByRole('link',{name:'Download all 21 · ZIP'}).getAttribute('href'),/aira-lookbook-v1\.zip$/);
       }
       if(screen==='Assets'&&width===390)for(const id of ['reference','reference-save','reference-delete','reference-download'])assert.equal(await p.locator('#'+id).isDisabled(),true);
       if(screen==='History'&&width===390){assert.equal(await p.locator('#history-empty').isVisible(),true);assert.equal(await p.locator('#history-controls').isHidden(),true)}

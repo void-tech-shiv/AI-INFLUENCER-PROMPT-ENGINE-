@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.3
+
+- Remove Post 43 from the Aira lookbook and current photo pack.
+- Keep look names while hiding numbered post badges.
+
 ## 0.15.2
 
 - Add the public 22-image Aira Mehra lookbook and GitHub ZIP to Assets.
