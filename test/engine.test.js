@@ -27,3 +27,18 @@ test('batch validates size and rejects duplicate fully fixed looks',()=>{assert.
 test('head direction and gaze independently rotate across the previous three looks',()=>{const history=[];for(let i=0;i<8;i++){const next=generate({headDirection:'Auto',gaze:'Random'},history,()=>0);for(const previous of history.slice(-3)){assert.notEqual(next.headDirection,previous.headDirection);assert.notEqual(next.gaze,previous.gaze);}history.push(next);}});
 test('explicit head direction and gaze are included and override legacy pose gaze',()=>{const pose=poses.find(p=>p.endsWith(', looking directly at camera'));assert.ok(pose);const converted=generate({pose,headDirection:headDirections[1],gaze:gazes[4]},[],()=>0);assert.equal(converted.headDirection,headDirections[1]);assert.equal(converted.gaze,gazes[4]);assert.ok(converted.prompt.includes('Head direction: '+headDirections[1]));assert.ok(converted.prompt.includes('Gaze: '+gazes[4]));assert.doesNotMatch(converted.prompt,/looking directly at camera/i);assert.equal(lookKey(converted),lookKey({...converted,pose:pose.replace(', looking directly at camera',', looking right past camera')}));});
 test('no production identity defaults',()=>assert.throws(()=>rawGenerate({}),/Invalid influencer identity/));
+
+test('automatic light respects clear outdoor and indoor locations without overriding manual light',()=>{
+  for(const location of ['City street','Goa beach','Outdoor cafe','softly lit evening rooftop','lush green botanical garden']){
+    const lights=new Set(Array.from({length:20},(_,i)=>generate({location},[],()=>i/20).lighting));
+    assert.ok(!lights.has('Soft window light')&&!lights.has('Large diffused studio softbox'),location);
+  }
+  for(const location of ['Minimalist studio','warm neutral-toned hotel lobby']){
+    const lights=new Set(Array.from({length:20},(_,i)=>generate({location},[],()=>i/20).lighting));
+    assert.ok(!lights.has('Open shade')&&!lights.has('Golden hour'),location);
+  }
+  assert.equal(generate({location:'Outdoor cafe',lighting:'Soft window light'}).lighting,'Soft window light');
+});
+test('identity references do not override the selected wardrobe or scene',()=>{
+  for(const platform of platforms) assert.match(generate({platform,outfit:'Ivory linen co-ord'}).prompt,/Do not copy clothing, accessories, pose, lighting or background from the reference.*Outfit: Ivory linen co-ord/);
+});
